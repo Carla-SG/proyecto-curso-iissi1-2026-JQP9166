@@ -82,19 +82,19 @@ ORDER BY m.fechaHora ASC;
 
 
 -- ============================================
---  CO5: CONSULTAS DE VALORACIONES (CONDUCTOR)
+--  CO5A: CONSULTAS DE VALORACIONES (CONDUCTOR)
 -- ============================================
 
 (SELECT
     val.fechaHora,
     val.estrellas,
-    val.comentario,
+    val.contenido,
     up.nombre AS valoradoPor
  FROM valoraciones val
  JOIN pasajeros p ON val.pasajeroEmisorId = p.id
  JOIN usuarios up ON p.usuarioId = up.id
  WHERE val.conductorReceptorId = @conductorId
- ORDER BY val.fechaHora 
+ ORDER BY val.fechaHora DESC LIMIT 3)
 UNION ALL
 (SELECT NULL, NULL, 'El usuario aún no tiene valoraciones', NULL
  FROM DUAL
@@ -102,18 +102,18 @@ UNION ALL
                    WHERE conductorReceptorId = @conductorId));
 
 -- ============================================
---  CO5: CONSULTAS DE VALORACIONES (PASAJERO)
+--  CO5B: CONSULTAS DE VALORACIONES (PASAJERO)
 -- ============================================
 (SELECT
     val.fechaHora,
     val.estrellas,
-    val.comentario,
+    val.contenido,
     uc.nombre AS valoradoPor
  FROM valoraciones val
  JOIN conductores c ON val.conductorEmisorId = c.id
  JOIN usuarios uc ON c.usuarioId = uc.id
  WHERE val.pasajeroReceptorId = @pasajeroId
- ORDER BY val.fechaHora DESC;
+ ORDER BY val.fechaHora DESC LIMIT 3)
 UNION ALL
 (SELECT NULL, NULL, 'El usuario aún no tiene valoraciones', NULL
  FROM DUAL
@@ -171,7 +171,6 @@ SELECT
     vh.matricula,
     vh.marca,
     vh.modelo,
-    vh.color,
     vh.plazas
 FROM vehiculos vh
 JOIN conductores c ON vh.conductorId = c.id
@@ -189,7 +188,7 @@ WHERE vh.conductorId = @conductorId
 
 
 -- ============================================
---  CO9: CONSULTAS MOTIVOS DE CANCELACIÓN
+--  CO9: CONSULTAS VIAJES CANCELADOS
 -- ============================================
 
 SELECT
@@ -197,7 +196,6 @@ SELECT
     v.fechaHoraSalida,
     po.localidad AS origen,
     pd.localidad AS destino,
-    v.motivoCancelacion,
     r.id AS reservaId,
     r.estado AS estadoReserva,
     CONCAT(uc.nombre, ' ', uc.apellidos) AS conductor
@@ -213,7 +211,7 @@ WHERE r.pasajeroId = @pasajeroId
 ORDER BY v.fechaHoraSalida DESC;
 
 -- ============================================
---  C10: CONSULTAS DE VIAJE POR RANGO DE FECHAS
+--  CO10: CONSULTAS DE VIAJE POR RANGO DE FECHAS
 -- ============================================
 SELECT
     v.id AS viajeId,
@@ -233,7 +231,7 @@ ORDER BY v.fechaHoraSalida ASC;
 
 
 -- ============================================
---  C11: CONSULTAS DE VIAJES POR LOCALIDAD ORIGEN
+--  CO11: CONSULTAS DE VIAJES POR LOCALIDAD ORIGEN
 -- ============================================
 SELECT
     v.id AS viajeId,
@@ -272,43 +270,41 @@ BEGIN
     DECLARE done INT DEFAULT FALSE;
     DECLARE v_nombre VARCHAR(50);
     DECLARE v_apellido VARCHAR(50);
-    DECLARE v_fiabilidad INT;
+    DECLARE v_valoracionMedia DECIMAL(3,2);
     DECLARE v_medalla VARCHAR(100);
 
     DECLARE cur_medallas CURSOR FOR 
-        SELECT u.nombre, u.apellidos, c.tasaFiabilidad 
-        FROM Conductores c
-        JOIN Usuarios u ON c.usuarioId = u.id;
+        SELECT u.nombre, u.apellidos, c.valoracionMedia
+        FROM conductores c
+        JOIN usuarios u ON c.usuarioId = u.id;
     DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = TRUE;
     DROP TEMPORARY TABLE IF EXISTS ResumenMedallas;
     CREATE TEMPORARY TABLE ResumenMedallas (
         Conductores VARCHAR(100),
-        Puntos INT,
+        Puntos DECIMAL(3,2),
         Distincion VARCHAR(100)
     );
     
     OPEN cur_medallas;
     read_loop: LOOP
-        FETCH cur_medallas INTO v_nombre, v_apellido, v_fiabilidad;
+        FETCH cur_medallas INTO v_nombre, v_apellido, v_valoracionMedia;
 
         IF done THEN
             LEAVE read_loop;
         END IF;
 
-        IF v_fiabilidad >= 90 THEN
+        IF v_valoracionMedia >= 4.5 THEN
             SET v_medalla = 'As del Asfalto';
-        ELSEIF v_fiabilidad >= 70 THEN
+        ELSEIF v_valoracionMedia >= 3.5 THEN
             SET v_medalla = 'Maestro de la Ruta';
-        ELSEIF v_fiabilidad >= 30 THEN
+        ELSEIF v_valoracionMedia >= 2.5 THEN
             SET v_medalla = 'Conductor Fiable';
-         ELSEIF v_fiabilidad >= 0 THEN
+         ELSE 
             SET v_medalla = 'Conductor Estandar';
-         else
-         	SET v_medalla = 'Conductor de Riesgo';
         END IF;
 
         INSERT INTO ResumenMedallas (Conductores, Puntos, Distincion)
-        VALUES (CONCAT(v_nombre, ' ', v_apellido), v_fiabilidad, v_medalla);
+        VALUES (CONCAT(v_nombre, ' ', v_apellido), v_valoracionMedia, v_medalla);
 
     END LOOP;
     CLOSE cur_medallas;

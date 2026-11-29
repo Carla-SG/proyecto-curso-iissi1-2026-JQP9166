@@ -42,7 +42,7 @@ CREATE TABLE conductores (
     usuarioId INT UNIQUE NOT NULL,
     carnetVerificado BOOLEAN NOT NULL DEFAULT FALSE,
     fotoCarnet VARCHAR(255) NOT NULL,
-    valoracionMedia DECIMAL(4,2) NOT NULL DEFAULT 0.00 CHECK(valoracionMedia BETWEEN 0 AND 10), 
+    valoracionMedia DECIMAL(4,2) NOT NULL DEFAULT 0.00 CHECK(valoracionMedia BETWEEN 0.00 AND 5.00), 
     FOREIGN KEY (usuarioId) REFERENCES usuarios(id)
         ON DELETE CASCADE
         ON UPDATE CASCADE 
@@ -54,9 +54,8 @@ CREATE TABLE vehiculos (
     matricula VARCHAR(15) UNIQUE NOT NULL,
     marca VARCHAR(50) NOT NULL,
     modelo VARCHAR(50) NOT NULL,
-    color VARCHAR(30) NOT NULL,
-    plazas INT NOT NULL,
-    consumoMedio DECIMAL(4,2) NOT NULL,
+    plazas INT NOT NULL CHECK(plazas>0),
+    consumoMedio DECIMAL(4,2) NOT NULL CHECK(consumoMedio>0),
     FOREIGN KEY (conductorId) REFERENCES conductores(id)
         ON DELETE CASCADE
         ON UPDATE CASCADE
@@ -126,7 +125,7 @@ CREATE TABLE valoraciones (
     conductorEmisorId INT,
     conductorReceptorId INT,
     estrellas INT NOT NULL CHECK(estrellas BETWEEN 0 and 5), 
-    comentario TEXT,
+    contenido TEXT,
     fechaHora DATETIME NOT NULL,
     FOREIGN KEY (pasajeroEmisorId) REFERENCES pasajeros(id)
         ON DELETE CASCADE

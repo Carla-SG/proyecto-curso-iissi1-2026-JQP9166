@@ -20,7 +20,7 @@ BEGIN
     WHERE viajeId = p_viajeId
       AND estado != 'Cancelada';
 
-    RETURN (v_plazas_vehiculo - v_ocupadas);
+    RETURN (v_plazas_vehiculo -1 - v_ocupadas);
 END //
 DELIMITER ;
 
@@ -155,7 +155,7 @@ BEGIN
         fechaHoraSalida, estado, distancia, fechaHoraLlegada,
         costePlaza, plazasReservadas
     ) VALUES (
-        p_vehiculoId, p_origenId, p_destinoId, v_plazas_totales,
+        p_vehiculoId, p_origenId, p_destinoId, v_plazas_totales-1,
         p_fechaHoraSalida, 'Programado', p_distancia, p_fechaHoraLlegada,
         p_costePlaza, 0
     );
@@ -210,6 +210,8 @@ CREATE OR REPLACE PROCEDURE p_realizar_reserva(
 BEGIN
     DECLARE v_plazas_libres INT;
     DECLARE v_estado_viaje VARCHAR(20);
+    DECLARE v_reservaId INT;
+    DECLARE v_importe DECIMAL(5,2);
 
     SELECT estado INTO v_estado_viaje
     FROM viajes
@@ -229,6 +231,13 @@ BEGIN
     -- Insertar reserva en estado 'Solicitada'
     INSERT INTO reservas (pasajeroId, viajeId, fechaHora, estado)
     VALUES (p_pasajeroId, p_viajeId, NOW(), 'Solicitada');
+
+    SET v_reservaId = LAST_INSERT_ID();
+    SET v_importe = f_importe(p_viajeId);
+
+    -- Generar pago asociado en estado 'Pendiente' (RN-05)
+    INSERT INTO pagos (reservaId, importe, estado, fechaHora)
+    VALUES (v_reservaId, v_importe, 'Pendiente', NOW());
 
     -- Actualizar contadores de plazas en viajes
     UPDATE viajes
@@ -490,7 +499,7 @@ CREATE OR REPLACE PROCEDURE p_crear_valoracion(
     IN p_pasajero_emisorId INT,
     IN p_pasajero_receptorId INT,
     IN p_estrellas INT,
-    IN p_comentario TEXT
+    IN p_contenido TEXT
 )
 BEGIN
     DECLARE v_estado_viaje VARCHAR(20);
@@ -530,11 +539,11 @@ BEGIN
     INSERT INTO valoraciones (
         pasajeroEmisorId, pasajeroReceptorId,
         conductorEmisorId, conductorReceptorId,
-        estrellas, comentario, fechaHora
+        estrellas, contenido, fechaHora
     ) VALUES (
         p_pasajero_emisorId, p_pasajero_receptorId,
         p_conductor_emisorId, p_conductor_receptorId,
-        p_estrellas, p_comentario, NOW()
+        p_estrellas, p_contenido, NOW()
     );
 
     -- Actualizar valoracionMedia del conductor si fue el receptor
@@ -547,5 +556,80 @@ BEGIN
         )
         WHERE id = p_conductor_receptorId;
     END IF;
+END //
+DELIMITER ;
+
+-- ============================================
+--  P10: PAGAR RESERVA (RN-05)
+-- ============================================
+DELIMITER //
+CREATE OR REPLACE PROCEDURE p_pagar_reserva(
+    IN p_reservaId INT,
+    IN p_pasajeroId INT
+)
+BEGIN
+    DECLARE v_pagoId INT;
+    DECLARE v_estado_reserva VARCHAR(20);
+
+    SELECT r.estado INTO v_estado_reserva
+    FROM reservas r
+    WHERE r.id = p_reservaId
+      AND r.pasajeroId = p_pasajeroId;
+
+    IF v_estado_reserva IS NULL THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Error: La reserva no existe o no pertenece a este pasajero.';
+    END IF;
+
+    IF v_estado_reserva = 'Cancelada' THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Error: No se puede pagar una reserva cancelada.';
+    END IF;
+
+    SELECT id INTO v_pagoId
+    FROM pagos
+    WHERE reservaId = p_reservaId
+      AND estado = 'Pendiente'
+    LIMIT 1;
+
+    IF v_pagoId IS NULL THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Error: No hay ningún pago pendiente para esta reserva.';
+    END IF;
+
+    -- Marcar pago como Exitoso y actualizar fechaHora al momento del pago
+    UPDATE pagos
+    SET estado = 'Exitoso',
+        fechaHora = NOW()
+    WHERE id = v_pagoId;
+END //
+DELIMITER ;
+
+-- ============================================
+--  P11: ACEPTAR RESERVA (RI-04)
+-- ============================================
+DELIMITER //
+CREATE OR REPLACE PROCEDURE p_aceptar_reserva(
+    IN p_reservaId INT,
+    IN p_conductorId INT
+)
+BEGIN
+    DECLARE v_estado_reserva VARCHAR(20);
+
+    SELECT r.estado INTO v_estado_reserva
+    FROM reservas r
+    JOIN viajes v ON r.viajeId = v.id
+    JOIN vehiculos vh ON v.vehiculoId = vh.id
+    WHERE r.id = p_reservaId
+      AND vh.conductorId = p_conductorId;
+
+    IF v_estado_reserva IS NULL THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Error: La reserva no existe o no pertenece a un viaje de este conductor.';
+    END IF;
+
+    IF v_estado_reserva != 'Solicitada' THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Error: Solo se pueden aceptar reservas en estado Solicitada.';
+    END IF;
+
+    UPDATE reservas
+    SET estado = 'Aceptada'
+    WHERE id = p_reservaId;
 END //
 DELIMITER ;
