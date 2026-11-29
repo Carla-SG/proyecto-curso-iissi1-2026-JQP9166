@@ -94,7 +94,8 @@ ORDER BY m.fechaHora ASC;
  JOIN pasajeros p ON val.pasajeroEmisorId = p.id
  JOIN usuarios up ON p.usuarioId = up.id
  WHERE val.conductorReceptorId = @conductorId
- ORDER BY val.fechaHora DESC LIMIT 3)
+ ORDER BY val.fechaHora DESC
+ LIMIT 3)
 UNION ALL
 (SELECT NULL, NULL, 'El usuario aún no tiene valoraciones', NULL
  FROM DUAL
@@ -113,7 +114,8 @@ UNION ALL
  JOIN conductores c ON val.conductorEmisorId = c.id
  JOIN usuarios uc ON c.usuarioId = uc.id
  WHERE val.pasajeroReceptorId = @pasajeroId
- ORDER BY val.fechaHora DESC LIMIT 3)
+ ORDER BY val.fechaHora DESC
+ LIMIT 3)
 UNION ALL
 (SELECT NULL, NULL, 'El usuario aún no tiene valoraciones', NULL
  FROM DUAL
@@ -198,7 +200,8 @@ SELECT
     pd.localidad AS destino,
     r.id AS reservaId,
     r.estado AS estadoReserva,
-    CONCAT(uc.nombre, ' ', uc.apellidos) AS conductor
+    CONCAT(uc.nombre, ' ', uc.apellidos) AS conductor,
+    m.contenido AS motivoCancelacion
 FROM reservas r
 JOIN viajes v ON r.viajeId = v.id
 JOIN puntosfisicos po ON v.origenId = po.id
@@ -206,6 +209,8 @@ JOIN puntosfisicos pd ON v.destinoId = pd.id
 JOIN vehiculos vh ON v.vehiculoId = vh.id
 JOIN conductores c ON vh.conductorId = c.id
 JOIN usuarios uc ON c.usuarioId = uc.id
+LEFT JOIN mensajes m ON m.conductorEmisorId=c.id
+                    AND m.pasajeroReceptorId = r.pasajeroId
 WHERE r.pasajeroId = @pasajeroId
   AND v.estado = 'Cancelado'
 ORDER BY v.fechaHoraSalida DESC;
@@ -259,56 +264,3 @@ WHERE NOT EXISTS (
       AND v.fechaHoraSalida > NOW()
       AND v.estado NOT IN ('Finalizado', 'Cancelado')
 );
-
--- ============================================
---  CU1: RANKING CONDUCTORES
--- ============================================
-DELIMITER //
-
-CREATE OR REPLACE PROCEDURE p_asignar_medallas()
-BEGIN
-    DECLARE done INT DEFAULT FALSE;
-    DECLARE v_nombre VARCHAR(50);
-    DECLARE v_apellido VARCHAR(50);
-    DECLARE v_valoracionMedia DECIMAL(3,2);
-    DECLARE v_medalla VARCHAR(100);
-
-    DECLARE cur_medallas CURSOR FOR 
-        SELECT u.nombre, u.apellidos, c.valoracionMedia
-        FROM conductores c
-        JOIN usuarios u ON c.usuarioId = u.id;
-    DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = TRUE;
-    DROP TEMPORARY TABLE IF EXISTS ResumenMedallas;
-    CREATE TEMPORARY TABLE ResumenMedallas (
-        Conductores VARCHAR(100),
-        Puntos DECIMAL(3,2),
-        Distincion VARCHAR(100)
-    );
-    
-    OPEN cur_medallas;
-    read_loop: LOOP
-        FETCH cur_medallas INTO v_nombre, v_apellido, v_valoracionMedia;
-
-        IF done THEN
-            LEAVE read_loop;
-        END IF;
-
-        IF v_valoracionMedia >= 4.5 THEN
-            SET v_medalla = 'As del Asfalto';
-        ELSEIF v_valoracionMedia >= 3.5 THEN
-            SET v_medalla = 'Maestro de la Ruta';
-        ELSEIF v_valoracionMedia >= 2.5 THEN
-            SET v_medalla = 'Conductor Fiable';
-         ELSE 
-            SET v_medalla = 'Conductor Estandar';
-        END IF;
-
-        INSERT INTO ResumenMedallas (Conductores, Puntos, Distincion)
-        VALUES (CONCAT(v_nombre, ' ', v_apellido), v_valoracionMedia, v_medalla);
-
-    END LOOP;
-    CLOSE cur_medallas;
-    SELECT * FROM ResumenMedallas ORDER BY Puntos DESC;
-    DROP TEMPORARY TABLE ResumenMedallas;
-END //
-DELIMITER ;
