@@ -94,8 +94,7 @@ ORDER BY m.fechaHora ASC;
  JOIN pasajeros p ON val.pasajeroEmisorId = p.id
  JOIN usuarios up ON p.usuarioId = up.id
  WHERE val.conductorReceptorId = @conductorId
- ORDER BY val.fechaHora DESC
- LIMIT 3)
+ ORDER BY val.fechaHora DESC LIMIT 3)
 UNION ALL
 (SELECT NULL, NULL, 'El usuario aún no tiene valoraciones', NULL
  FROM DUAL
