@@ -144,12 +144,6 @@ BEGIN
     END IF;
 END //
 
-DELIMITER ;
-
--- =============================================================================
---  6. NO PUEDE HABER PUNTOS FÍSICOS DUPLICADOS (RI-03)
--- =============================================================================
-DELIMITER //
 
 DROP TRIGGER IF EXISTS puntofisico_no_duplicado //
 CREATE TRIGGER puntofisico_no_duplicado BEFORE INSERT ON puntosfisicos
@@ -168,12 +162,6 @@ BEGIN
     END IF;
 END //
 
-DELIMITER ;
-
--- =============================================================================
---  7. RESERVAS: SIN DUPLICADOS Y SIN SOBREPASAR LAS PLAZAS (RF-03)
--- =============================================================================
-DELIMITER //
 
 DROP TRIGGER IF EXISTS reserva_validar //
 CREATE TRIGGER reserva_validar BEFORE INSERT ON reservas
@@ -195,12 +183,6 @@ BEGIN
     END IF;
 END //
 
-DELIMITER ;
-
--- =============================================================================
---  8. EL IMPORTE DEL PAGO ES EL COSTE DE LA PLAZA (RI-07)
--- =============================================================================
-DELIMITER //
 
 DROP TRIGGER IF EXISTS pago_importe_correcto //
 CREATE TRIGGER pago_importe_correcto BEFORE INSERT ON pagos
@@ -219,18 +201,11 @@ BEGIN
     END IF;
 END //
 
-DELIMITER ;
-
--- =============================================================================
---  9. VALORACIONES SOLO ENTRE PASAJERO Y CONDUCTOR (RN-06)
--- =============================================================================
-DELIMITER //
 
 DROP TRIGGER IF EXISTS valoracion_roles //
 CREATE TRIGGER valoracion_roles BEFORE INSERT ON valoraciones
 FOR EACH ROW
 BEGIN
-    -- Solo se permite: Pasajero -> Conductor   o   Conductor -> Pasajero
     IF NOT (
         (NEW.pasajeroEmisorId IS NOT NULL AND NEW.conductorReceptorId IS NOT NULL
          AND NEW.conductorEmisorId IS NULL AND NEW.pasajeroReceptorId IS NULL)
@@ -242,12 +217,6 @@ BEGIN
     END IF;
 END //
 
-DELIMITER ;
-
--- =============================================================================
---  10. LOS MENSAJES NO SE PUEDEN ELIMINAR (RI-06)
--- =============================================================================
-DELIMITER //
 
 DROP TRIGGER IF EXISTS mensaje_no_borrar //
 CREATE TRIGGER mensaje_no_borrar BEFORE DELETE ON mensajes
