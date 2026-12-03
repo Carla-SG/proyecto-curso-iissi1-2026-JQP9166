@@ -591,4 +591,8 @@ Se consideran todo tipo de constraints declarativas (aquellas definidas durante 
 
 ## Referencias
 
+- Repositorio de la asignatura: https://github.com/IISSI1-IS-2026  
 
+- Ayuda SQL en HeidiSQL  
+
+- Manual MariaDB: https://mariadb.com/docs  
