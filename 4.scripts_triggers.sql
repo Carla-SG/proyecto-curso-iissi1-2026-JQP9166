@@ -145,3 +145,116 @@ BEGIN
 END //
 
 DELIMITER ;
+
+-- =============================================================================
+--  6. NO PUEDE HABER PUNTOS FÍSICOS DUPLICADOS (RI-03)
+-- =============================================================================
+DELIMITER //
+
+DROP TRIGGER IF EXISTS puntofisico_no_duplicado //
+CREATE TRIGGER puntofisico_no_duplicado BEFORE INSERT ON puntosfisicos
+FOR EACH ROW
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM puntosfisicos
+        WHERE direccion    = NEW.direccion
+          AND localidad    = NEW.localidad
+          AND provincia    = NEW.provincia
+          AND pais         = NEW.pais
+          AND codigoPostal = NEW.codigoPostal
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'RI-03: Ya existe un punto físico con esos mismos datos.';
+    END IF;
+END //
+
+DELIMITER ;
+
+-- =============================================================================
+--  7. RESERVAS: SIN DUPLICADOS Y SIN SOBREPASAR LAS PLAZAS (RF-03)
+-- =============================================================================
+DELIMITER //
+
+DROP TRIGGER IF EXISTS reserva_validar //
+CREATE TRIGGER reserva_validar BEFORE INSERT ON reservas
+FOR EACH ROW
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM reservas
+        WHERE pasajeroId = NEW.pasajeroId
+          AND viajeId    = NEW.viajeId
+          AND estado    <> 'Cancelada'
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'RF-03: El pasajero ya tiene una reserva activa en este viaje.';
+    END IF;
+
+    IF f_plazas_disponibles(NEW.viajeId) <= 0 THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'RF-03: No hay plazas disponibles en este viaje.';
+    END IF;
+END //
+
+DELIMITER ;
+
+-- =============================================================================
+--  8. EL IMPORTE DEL PAGO ES EL COSTE DE LA PLAZA (RI-07)
+-- =============================================================================
+DELIMITER //
+
+DROP TRIGGER IF EXISTS pago_importe_correcto //
+CREATE TRIGGER pago_importe_correcto BEFORE INSERT ON pagos
+FOR EACH ROW
+BEGIN
+    DECLARE v_coste DECIMAL(5,2);
+
+    SELECT v.costePlaza INTO v_coste
+    FROM reservas r
+    JOIN viajes v ON r.viajeId = v.id
+    WHERE r.id = NEW.reservaId;
+
+    IF NEW.importe <> v_coste THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'RI-07: El importe del pago no coincide con el coste de la plaza.';
+    END IF;
+END //
+
+DELIMITER ;
+
+-- =============================================================================
+--  9. VALORACIONES SOLO ENTRE PASAJERO Y CONDUCTOR (RN-06)
+-- =============================================================================
+DELIMITER //
+
+DROP TRIGGER IF EXISTS valoracion_roles //
+CREATE TRIGGER valoracion_roles BEFORE INSERT ON valoraciones
+FOR EACH ROW
+BEGIN
+    -- Solo se permite: Pasajero -> Conductor   o   Conductor -> Pasajero
+    IF NOT (
+        (NEW.pasajeroEmisorId IS NOT NULL AND NEW.conductorReceptorId IS NOT NULL
+         AND NEW.conductorEmisorId IS NULL AND NEW.pasajeroReceptorId IS NULL)
+     OR (NEW.conductorEmisorId IS NOT NULL AND NEW.pasajeroReceptorId IS NOT NULL
+         AND NEW.pasajeroEmisorId IS NULL AND NEW.conductorReceptorId IS NULL)
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'RN-06: La valoración debe ser de un pasajero a un conductor o de un conductor a un pasajero.';
+    END IF;
+END //
+
+DELIMITER ;
+
+-- =============================================================================
+--  10. LOS MENSAJES NO SE PUEDEN ELIMINAR (RI-06)
+-- =============================================================================
+DELIMITER //
+
+DROP TRIGGER IF EXISTS mensaje_no_borrar //
+CREATE TRIGGER mensaje_no_borrar BEFORE DELETE ON mensajes
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000'
+    SET MESSAGE_TEXT = 'RI-06: Los mensajes no pueden ser eliminados.';
+END //
+
+DELIMITER ;
