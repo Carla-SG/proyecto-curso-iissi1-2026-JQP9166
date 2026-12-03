@@ -1,6 +1,3 @@
--- ============================================
---  F1: CALCULAR PLAZAS DISPONIBLES
--- ============================================
 DELIMITER //
 CREATE OR REPLACE FUNCTION f_plazas_disponibles(p_viajeId INT)
 RETURNS INT
@@ -8,13 +5,11 @@ BEGIN
     DECLARE v_plazas_vehiculo INT;
     DECLARE v_ocupadas INT;
 
-    -- Obtenemos el total de plazas del vehículo asignado al viaje
     SELECT vh.plazas INTO v_plazas_vehiculo
     FROM viajes v
     JOIN vehiculos vh ON v.vehiculoId = vh.id
     WHERE v.id = p_viajeId;
 
-    -- Contamos las reservas activas (no canceladas)
     SELECT COUNT(*) INTO v_ocupadas
     FROM reservas
     WHERE viajeId = p_viajeId
@@ -22,12 +17,8 @@ BEGIN
 
     RETURN (v_plazas_vehiculo -1 - v_ocupadas);
 END //
-DELIMITER ;
 
--- ============================================
---  F2: CALCULAR TASA DE FIABILIDAD
--- ============================================
-DELIMITER //
+
 CREATE OR REPLACE FUNCTION f_tasa_fiabilidad(p_conductorId INT)
 RETURNS INT
 BEGIN
@@ -57,12 +48,8 @@ BEGIN
         RETURN v_resultado;
     END IF;
 END //
-DELIMITER ;
 
--- ============================================
---  F3: CALCULAR PRECIO RECOMENDADO (RI-07)
--- ============================================
-DELIMITER //
+
 CREATE OR REPLACE FUNCTION f_precio_recomendado(
     p_distancia DECIMAL(6,2),
     p_consumo DECIMAL(4,2),
@@ -75,21 +62,15 @@ BEGIN
     DECLARE v_subtotal DECIMAL(6,2);
     DECLARE v_precio_final DECIMAL(5,2);
 
-    -- Coste de combustible según distancia (km) y consumo (l/100km)
     SET v_coste_combustible = ((p_consumo / 100) * p_distancia) * v_precio_litro;
     
-    -- Suma de combustible + extras (peajes) + comisión CharlaCar (15%)
     SET v_subtotal = v_coste_combustible + IFNULL(p_extras, 0.00);
     SET v_precio_final = v_subtotal * 1.15;
 
     RETURN v_precio_final;
 END //
-DELIMITER ;
 
--- ============================================
---  F4: OBTENER IMPORTE DEL VIAJE
--- ============================================
-DELIMITER //
+
 CREATE OR REPLACE FUNCTION f_importe(p_viajeId INT)
 RETURNS DECIMAL(5,2)
 BEGIN
@@ -101,12 +82,8 @@ BEGIN
 
     RETURN v_resultado;
 END //
-DELIMITER ;
 
--- ============================================
---  P1: CREAR VIAJE (RN-01, RN-03, RI-03)
--- ============================================
-DELIMITER //
+
 CREATE OR REPLACE PROCEDURE p_crear_viaje(
     IN p_vehiculoId INT,
     IN p_origenId INT,
@@ -120,12 +97,10 @@ BEGIN
     DECLARE v_verificado BOOLEAN;
     DECLARE v_plazas_totales INT;
 
-    -- RI-03: Origen y destino no pueden ser el mismo punto físico
     IF p_origenId = p_destinoId THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Error (RI-03): El punto de origen y destino no pueden ser iguales.';
     END IF;
 
-    -- RN-01: Fecha de salida futura y llegada posterior a salida
     IF p_fechaHoraSalida <= NOW() THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Error (RN-01): La fecha de salida debe ser futura.';
     END IF;
@@ -134,7 +109,6 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Error (RN-01): La fecha de llegada debe ser posterior a la de salida.';
     END IF;
 
-    -- RN-03: Comprobar que el conductor tiene el carnet verificado
     SELECT c.carnetVerificado, vh.plazas
     INTO v_verificado, v_plazas_totales
     FROM vehiculos vh
@@ -149,7 +123,6 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Error (RN-03): El conductor no tiene el carnet verificado.';
     END IF;
 
-    -- Insertar viaje en estado 'Programado' con todas las plazas del vehículo disponibles
     INSERT INTO viajes (
         vehiculoId, origenId, destinoId, plazasDisponibles,
         fechaHoraSalida, estado, distancia, fechaHoraLlegada,
@@ -160,12 +133,8 @@ BEGIN
         p_costePlaza, 0
     );
 END //
-DELIMITER ;
 
--- ============================================
---  P2: VALIDAR CONDUCTOR (RN-03, RN-04)
--- ============================================
-DELIMITER //
+
 CREATE OR REPLACE PROCEDURE p_validar_conductor(
     IN p_conductorId INT
 )
@@ -183,12 +152,10 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Error: El conductor no existe.';
     END IF;
 
-    -- RN-03: Debe ser mayor de edad (18 años)
     IF TIMESTAMPDIFF(YEAR, v_fecha_nac, CURDATE()) < 18 THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Error (RN-03): El conductor debe ser mayor de edad.';
     END IF;
 
-    -- Comprobar foto del carnet subida
     IF v_foto IS NULL OR TRIM(v_foto) = '' THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Error: No se puede validar si no hay foto del carnet.';
     END IF;
@@ -197,12 +164,8 @@ BEGIN
     SET carnetVerificado = TRUE
     WHERE id = p_conductorId;
 END //
-DELIMITER ;
 
--- ============================================
---  P3: REALIZAR RESERVA (RF-03)
--- ============================================
-DELIMITER //
+
 CREATE OR REPLACE PROCEDURE p_realizar_reserva(
     IN p_viajeId INT,
     IN p_pasajeroId INT
@@ -221,36 +184,28 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Error: El viaje no existe o no está disponible para reservar.';
     END IF;
 
-    -- RF-03: Consultar si hay plazas disponibles
     SET v_plazas_libres = f_plazas_disponibles(p_viajeId);
 
     IF v_plazas_libres <= 0 THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Error (RF-03): No hay plazas disponibles en este viaje.';
     END IF;
 
-    -- Insertar reserva en estado 'Solicitada'
     INSERT INTO reservas (pasajeroId, viajeId, fechaHora, estado)
     VALUES (p_pasajeroId, p_viajeId, NOW(), 'Solicitada');
 
     SET v_reservaId = LAST_INSERT_ID();
     SET v_importe = f_importe(p_viajeId);
 
-    -- Generar pago asociado en estado 'Pendiente' (RN-05)
     INSERT INTO pagos (reservaId, importe, estado, fechaHora)
     VALUES (v_reservaId, v_importe, 'Pendiente', NOW());
 
-    -- Actualizar contadores de plazas en viajes
     UPDATE viajes
     SET plazasDisponibles = plazasDisponibles - 1,
         plazasReservadas = plazasReservadas + 1
     WHERE id = p_viajeId;
 END //
-DELIMITER ;
 
--- ============================================
---  P4: CANCELAR RESERVA - PASAJERO (RN-02)
--- ============================================
-DELIMITER //
+
 CREATE OR REPLACE PROCEDURE p_cancelar_reserva(
     IN p_reservaId INT,
     IN p_pasajeroId INT
@@ -277,7 +232,6 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Error: La reserva ya estaba cancelada.';
     END IF;
 
-    -- Cancelar reserva y liberar plaza
     UPDATE reservas
     SET estado = 'Cancelada'
     WHERE id = p_reservaId;
@@ -287,7 +241,6 @@ BEGIN
         plazasReservadas = plazasReservadas - 1
     WHERE id = v_viajeId;
 
-    -- RN-02: Política de reembolso según antelación
     SET v_horas_antelacion = TIMESTAMPDIFF(HOUR, NOW(), v_fecha_salida);
 
     SELECT importe INTO v_importe_pagado
@@ -309,12 +262,8 @@ BEGIN
         -- Si v_horas_antelacion <= 0 (iniciado o pasado), no se reembolsa nada
     END IF;
 END //
-DELIMITER ;
 
--- ============================================
---  P5: CANCELAR VIAJE - CONDUCTOR (RF-02, RN-02)
--- ============================================
-DELIMITER //
+
 CREATE OR REPLACE PROCEDURE p_cancelar_viaje(
     IN p_viajeId INT,
     IN p_conductorId INT
@@ -337,7 +286,6 @@ BEGIN
     FROM viajes
     WHERE id = p_viajeId;
 
-    -- RF-02: Solo se puede cancelar si no ha comenzado ni está ya cancelado
     IF v_estado_actual != 'Programado' THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Error (RF-02): Solo se pueden cancelar viajes en estado Programado.';
     END IF;
@@ -346,7 +294,6 @@ BEGIN
     SET estado = 'Cancelado'
     WHERE id = p_viajeId;
 
-    -- Cancelar reservas asociadas y reembolsar pagos exitosos
     UPDATE reservas
     SET estado = 'Cancelada'
     WHERE viajeId = p_viajeId AND estado != 'Cancelada';
@@ -356,12 +303,8 @@ BEGIN
     SET p.estado = 'Reembolsado'
     WHERE r.viajeId = p_viajeId AND p.estado = 'Exitoso';
 END //
-DELIMITER ;
 
--- ============================================
---  P6: BUSCAR VIAJES (RF-01, RF-09, RF-12)
--- ============================================
-DELIMITER //
+
 CREATE OR REPLACE PROCEDURE p_buscar_viajes(
     IN p_localidad_origen VARCHAR(100),
     IN p_localidad_destino VARCHAR(100),
@@ -396,17 +339,12 @@ BEGIN
       AND v.plazasDisponibles > 0
     ORDER BY v.fechaHoraSalida ASC;
 END //
-DELIMITER ;
 
--- ============================================
---  P7: VER HISTORIAL DE VIAJES (RI-02, RI-04)
--- ============================================
-DELIMITER //
+
 CREATE OR REPLACE PROCEDURE p_historial_viajes(
     IN p_usuarioId INT
 )
 BEGIN
-    -- Historial como CONDUCTOR (RI-02: incluye realizados y cancelados)
     SELECT
         'Conductor' AS rol,
         v.id AS viajeId,
@@ -426,7 +364,6 @@ BEGIN
 
     UNION ALL
 
-    -- Historial como PASAJERO (RI-04: si un viaje se cancela, desaparece del listado)
     SELECT
         'Pasajero' AS rol,
         v.id AS viajeId,
@@ -446,12 +383,8 @@ BEGIN
       AND v.estado != 'Cancelado'
     ORDER BY fechaHoraSalida DESC;
 END //
-DELIMITER ;
 
--- ============================================
---  P8: ENVIAR MENSAJE (RI-06)
--- ============================================
-DELIMITER //
+
 CREATE OR REPLACE PROCEDURE p_enviar_mensaje(
     IN p_viajeId INT,
     IN p_conductor_emisorId INT,
@@ -471,7 +404,6 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Error: El viaje no existe.';
     END IF;
 
-    -- RI-06: No se podrán enviar mensajes si el viaje ha finalizado
     IF v_estado_viaje = 'Finalizado' THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Error (RI-06): No se pueden enviar mensajes en un viaje ya finalizado.';
     END IF;
@@ -486,12 +418,8 @@ BEGIN
         p_contenido, NOW()
     );
 END //
-DELIMITER ;
 
--- ============================================
---  P9: CREAR VALORACION (RI-05, RN-06)
--- ============================================
-DELIMITER //
+
 CREATE OR REPLACE PROCEDURE p_crear_valoracion(
     IN p_viajeId INT,
     IN p_conductor_emisorId INT,
@@ -505,7 +433,6 @@ BEGIN
     DECLARE v_estado_viaje VARCHAR(20);
     DECLARE v_participacion INT DEFAULT 0;
 
-    -- Validar rango de estrellas (1 a 5)
     IF p_estrellas < 1 OR p_estrellas > 5 THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Error: La puntuación debe estar entre 1 y 5 estrellas.';
     END IF;
@@ -514,12 +441,10 @@ BEGIN
     FROM viajes
     WHERE id = p_viajeId;
 
-    -- RI-05 / RN-06: Solo se puede valorar tras finalizar el viaje
     IF v_estado_viaje IS NULL OR v_estado_viaje != 'Finalizado' THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Error (RI-05): Solo se pueden publicar valoraciones cuando el viaje ha finalizado.';
     END IF;
 
-    -- RN-06: Comprobar que conductor y pasajero han compartido ese viaje
     SELECT COUNT(*) INTO v_participacion
     FROM viajes v
     JOIN vehiculos vh ON v.vehiculoId = vh.id
@@ -546,7 +471,6 @@ BEGIN
         p_estrellas, p_contenido, NOW()
     );
 
-    -- Actualizar valoracionMedia del conductor si fue el receptor
     IF p_conductor_receptorId IS NOT NULL THEN
         UPDATE conductores
         SET valoracionMedia = (
@@ -557,12 +481,8 @@ BEGIN
         WHERE id = p_conductor_receptorId;
     END IF;
 END //
-DELIMITER ;
 
--- ============================================
---  P10: PAGAR RESERVA (RN-05)
--- ============================================
-DELIMITER //
+
 CREATE OR REPLACE PROCEDURE p_pagar_reserva(
     IN p_reservaId INT,
     IN p_pasajeroId INT
@@ -594,18 +514,13 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Error: No hay ningún pago pendiente para esta reserva.';
     END IF;
 
-    -- Marcar pago como Exitoso y actualizar fechaHora al momento del pago
     UPDATE pagos
     SET estado = 'Exitoso',
         fechaHora = NOW()
     WHERE id = v_pagoId;
 END //
-DELIMITER ;
 
--- ============================================
---  P11: ACEPTAR RESERVA (RI-04)
--- ============================================
-DELIMITER //
+
 CREATE OR REPLACE PROCEDURE p_aceptar_reserva(
     IN p_reservaId INT,
     IN p_conductorId INT
