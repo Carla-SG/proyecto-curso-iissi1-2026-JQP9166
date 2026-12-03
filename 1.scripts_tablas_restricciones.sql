@@ -75,7 +75,7 @@ CREATE TABLE viajes (
     vehiculoId INT NOT NULL,
     origenId INT NOT NULL,
     destinoId INT NOT NULL,
-    plazasDisponibles INT,
+    plazasDisponibles INT NOT NULL CHECK(plazasDisponibles>0),
     fechaHoraSalida DATETIME NOT NULL,
     estado ENUM('Programado', 'EnCurso', 'Finalizado', 'Cancelado') NOT NULL,
     distancia DECIMAL(6,2) NOT NULL,
@@ -124,7 +124,7 @@ CREATE TABLE valoraciones (
     pasajeroReceptorId INT,
     conductorEmisorId INT,
     conductorReceptorId INT,
-    estrellas INT NOT NULL CHECK(estrellas BETWEEN 0 and 5), 
+    estrellas INT NOT NULL CHECK(estrellas BETWEEN 1 and 5), 
     contenido TEXT,
     fechaHora DATETIME NOT NULL,
     FOREIGN KEY (pasajeroEmisorId) REFERENCES pasajeros(id)
