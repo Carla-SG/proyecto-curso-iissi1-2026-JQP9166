@@ -518,3 +518,14 @@ Se consideran todo tipo de constraints declarativas (aquellas definidas durante 
 ## Referencias
 
 
+- Apuntes de la asignatura en la Enseñanza Virtual.
+
+- Repositorios de GitHub de la organización IISSI1-IS-2026.
+
+- Manual de usuario de MariaDB.
+
+- Documentación de GitHub sobre el formato Markdown.
+
+
+
+
