@@ -75,7 +75,7 @@ CREATE TABLE viajes (
     vehiculoId INT NOT NULL,
     origenId INT NOT NULL,
     destinoId INT NOT NULL,
-    plazasDisponibles INT NOT NULL CHECK(plazasDisponibles>0),
+    plazasDisponibles INT NOT NULL CHECK(plazasDisponibles>=0),
     fechaHoraSalida DATETIME NOT NULL,
     estado ENUM('Programado', 'EnCurso', 'Finalizado', 'Cancelado') NOT NULL,
     distancia DECIMAL(6,2) NOT NULL,
