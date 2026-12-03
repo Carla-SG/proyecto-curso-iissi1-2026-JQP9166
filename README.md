@@ -498,15 +498,15 @@ Como el viaje no ha finalizado, no se pueden poner valoraciones.
 - Incluir Reglas de negocio — Constraints/Triggers en las matrices de trazabilidad para el entregable 3
 
 |       | EntidadX   | AsociaciónX  | RestricciónX  | Entidad2 ...   | 
-|:-------|:-------|:-------|:-------|:-------|
+|:------- |:-------|:-------|:-------|:-------|
 | TABLA-1 |        |        |        |        |
 | TABLA-2 |        |        |        |        |
 | TABLA-3 |        |        |        |        |
 | TABLA-4 |        |        |        |        |
-| TRIG-1 |        |        |        |        |
-| TRIG-2 | X      | X      |        | X      |
-| TRIG-3 |        | X      |        | X      |
-| TRIG-4 |        |        | X      |        |
+| TRIG-1  |        |        |        |        |
+| TRIG-2  | X      | X      |        | X      |
+| TRIG-3  |        | X      |        | X      |
+| TRIG-4  |        |        | X      |        |
 | CONST-1 |        |        |        |        |
 | CONST-2 | X      | X      |        | X      |
 | CONST-3 |        | X      |        | X      |
