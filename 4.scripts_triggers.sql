@@ -1,9 +1,15 @@
--- =============================================================================
---  1. EDAD MINIMA DEL USUARIO >= 16 AÑOS (RN-04)
--- =============================================================================
+DROP TRIGGER IF EXISTS usuario_edad_insert;
+DROP TRIGGER IF EXISTS usuario_edad_update;
+DROP TRIGGER IF EXISTS conductor_mayor_edad;
+DROP TRIGGER IF EXISTS viaje_fechas_insert;
+DROP TRIGGER IF EXISTS viaje_conductor_verificado;
+DROP TRIGGER IF EXISTS viajes_validar_insert;
+DROP TRIGGER IF EXISTS viajes_validar_update;
+DROP TRIGGER IF EXISTS valoracion_validar;
+DROP TRIGGER IF EXISTS valoracion_actualizar_media_insert;
+
 DELIMITER //
 
-DROP TRIGGER IF EXISTS usuario_edad_insert //
 CREATE TRIGGER usuario_edad_insert BEFORE INSERT ON usuarios
 FOR EACH ROW
 BEGIN
@@ -13,7 +19,7 @@ BEGIN
     END IF;
 END //
 
-DROP TRIGGER IF EXISTS usuario_edad_update //
+
 CREATE TRIGGER usuario_edad_update BEFORE UPDATE ON usuarios
 FOR EACH ROW
 BEGIN
@@ -23,14 +29,7 @@ BEGIN
     END IF;
 END //
 
-DELIMITER ;
 
--- =============================================================================
---  2. CONDUCTOR MAYOR DE EDAD (RN-03)
--- =============================================================================
-DELIMITER //
-
-DROP TRIGGER IF EXISTS conductor_mayor_edad //
 CREATE TRIGGER conductor_mayor_edad BEFORE INSERT ON conductores
 FOR EACH ROW
 BEGIN
@@ -44,17 +43,6 @@ BEGIN
     END IF;
 END //
 
-DELIMITER ;
-
--- =============================================================================
---  3. VALIDAR VIAJES: ORIGEN/DESTINO, FECHAS, CARNET Y SOLAPAMIENTO
---     (RN-01, RN-03, RI-03)
--- =============================================================================
-DELIMITER //
-
-DROP TRIGGER IF EXISTS viaje_fechas_insert //
-DROP TRIGGER IF EXISTS viaje_conductor_verificado //
-DROP TRIGGER IF EXISTS viajes_validar_insert //
 
 CREATE TRIGGER viajes_validar_insert BEFORE INSERT ON viajes
 FOR EACH ROW
@@ -62,13 +50,11 @@ BEGIN
     DECLARE v_verificado BOOLEAN;
     DECLARE v_solapamientos INT DEFAULT 0;
 
-    -- RI-03: Origen y destino distintos
     IF NEW.origenId = NEW.destinoId THEN
         SIGNAL SQLSTATE '45000'
         SET MESSAGE_TEXT = 'RI-03: El punto de origen y destino no pueden ser iguales.';
     END IF;
 
-    -- RN-01: Coherencia temporal
     IF NEW.estado = 'Programado' AND NEW.fechaHoraSalida <= NOW() THEN
         SIGNAL SQLSTATE '45000'
         SET MESSAGE_TEXT = 'RN-01: La fecha de salida debe ser futura.';
@@ -79,7 +65,6 @@ BEGIN
         SET MESSAGE_TEXT = 'RN-01: La fecha de llegada debe ser posterior a la de salida.';
     END IF;
 
-    -- RN-03: Conductor con carnet verificado
     SELECT c.carnetVerificado INTO v_verificado
     FROM vehiculos ve
     JOIN conductores c ON ve.conductorId = c.id
@@ -90,7 +75,6 @@ BEGIN
         SET MESSAGE_TEXT = 'RN-03: El conductor no tiene el carnet verificado.';
     END IF;
 
-    -- Evitar solapamiento horario del mismo vehículo en viajes activos
     SELECT COUNT(*) INTO v_solapamientos
     FROM viajes v
     WHERE v.vehiculoId = NEW.vehiculoId
@@ -104,7 +88,7 @@ BEGIN
     END IF;
 END //
 
-DROP TRIGGER IF EXISTS viajes_validar_update //
+
 CREATE TRIGGER viajes_validar_update BEFORE UPDATE ON viajes
 FOR EACH ROW
 BEGIN
@@ -119,14 +103,7 @@ BEGIN
     END IF;
 END //
 
-DELIMITER ;
 
--- =============================================================================
---  4. VALORACION SOLO TRAS UN VIAJE FINALIZADO JUNTOS (RI-05, RN-06)
--- =============================================================================
-DELIMITER //
-
-DROP TRIGGER IF EXISTS valoracion_validar //
 CREATE TRIGGER valoracion_validar BEFORE INSERT ON valoraciones
 FOR EACH ROW
 BEGIN
@@ -152,14 +129,7 @@ BEGIN
     END IF;
 END //
 
-DELIMITER ;
 
--- =============================================================================
---  5. ACTUALIZAR AUTOMÁTICAMENTE valoracionMedia DEL CONDUCTOR (RF-05)
--- =============================================================================
-DELIMITER //
-
-DROP TRIGGER IF EXISTS valoracion_actualizar_media_insert //
 CREATE TRIGGER valoracion_actualizar_media_insert AFTER INSERT ON valoraciones
 FOR EACH ROW
 BEGIN

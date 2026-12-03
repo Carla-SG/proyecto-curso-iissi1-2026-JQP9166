@@ -1,7 +1,3 @@
--- ============================================
---  CO1: CONSULTAS DE VIAJES
--- ============================================
-
 SELECT
     v.id AS viajeId,
     v.fechaHoraSalida,
@@ -26,9 +22,6 @@ WHERE v.fechaHoraSalida > NOW()
   AND (@destino IS NULL OR pd.localidad = @destino)
 ORDER BY v.fechaHoraSalida ASC;
 
--- ============================================
---  CO2: CONSULTAS DE CANCELACIONES
--- ============================================
 
 SELECT
     v.id AS viajeId,
@@ -47,10 +40,6 @@ WHERE vh.conductorId = @conductorId
 ORDER BY v.fechaHoraSalida ASC;
 
 
--- ============================================
---  CO3: CONSULTAS DE RESERVAS
--- ============================================
-
 SELECT
     v.id AS viajeId,
     v.plazasDisponibles,
@@ -60,9 +49,6 @@ SELECT
 FROM viajes v
 WHERE v.id = @viajeId;
 
--- ============================================
---  CO4: CONSULTAS DE MENSAJES
--- ============================================
 
 SELECT
     m.fechaHora,
@@ -81,10 +67,6 @@ WHERE p.id = @pasajeroId
 ORDER BY m.fechaHora ASC;
 
 
--- ============================================
---  CO5A: CONSULTAS DE VALORACIONES (CONDUCTOR)
--- ============================================
-
 (SELECT
     val.fechaHora,
     val.estrellas,
@@ -101,9 +83,6 @@ UNION ALL
  WHERE NOT EXISTS (SELECT 1 FROM valoraciones
                    WHERE conductorReceptorId = @conductorId));
 
--- ============================================
---  CO5B: CONSULTAS DE VALORACIONES (PASAJERO)
--- ============================================
 (SELECT
     val.fechaHora,
     val.estrellas,
@@ -121,9 +100,6 @@ UNION ALL
  WHERE NOT EXISTS (SELECT 1 FROM valoraciones
                    WHERE pasajeroReceptorId = @pasajeroId));
 
--- ============================================
---  CO6: CONSULTAS DE PAGOS
--- ============================================
 
 SELECT
     pg.id AS pagoId,
@@ -142,9 +118,6 @@ WHERE r.pasajeroId = @pasajeroId
 ORDER BY pg.fechaHora DESC;
 
 
--- ============================================
---  CO7: CONSULTAS DE USUARIOS
--- ============================================
 SELECT
     u.id,
     u.nombre,
@@ -164,9 +137,6 @@ LEFT JOIN pasajeros p ON p.usuarioId = u.id
 ORDER BY u.apellidos, u.nombre;
 
 
--- ============================================
---  CO8: CONSULTAS DE VEHÍCULOS
--- ============================================
 SELECT
     vh.id AS vehiculoId,
     vh.matricula,
@@ -187,10 +157,6 @@ WHERE vh.conductorId = @conductorId
           AND v.fechaHoraLlegada > @salida
       );
 
-
--- ============================================
---  CO9: CONSULTAS VIAJES CANCELADOS
--- ============================================
 
 SELECT
     v.id AS viajeId,
@@ -214,9 +180,6 @@ WHERE r.pasajeroId = @pasajeroId
   AND v.estado = 'Cancelado'
 ORDER BY v.fechaHoraSalida DESC;
 
--- ============================================
---  CO10: CONSULTAS DE VIAJE POR RANGO DE FECHAS
--- ============================================
 SELECT
     v.id AS viajeId,
     v.fechaHoraSalida,
@@ -233,10 +196,6 @@ WHERE @fechaInicio <= @fechaFin
   AND v.estado NOT IN ('Finalizado', 'Cancelado')
 ORDER BY v.fechaHoraSalida ASC;
 
-
--- ============================================
---  CO11: CONSULTAS DE VIAJES POR LOCALIDAD ORIGEN
--- ============================================
 SELECT
     v.id AS viajeId,
     v.fechaHoraSalida,

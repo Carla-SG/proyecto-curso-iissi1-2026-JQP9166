@@ -485,12 +485,86 @@ Como el viaje no ha finalizado, no se pueden poner valoraciones.
 
 ## 7. Modelo relacional en 3FN
 
-- Relaciones obtenidas al aplicar la transformación del modelo conceptual
+**Usuario**(usuarioId, nombre, apellidos, email, telefono, contraseña, fechaNacimiento, fotoDNI)
+ &emsp; PK(usuarioId)
+ &emsp; AK(email)
+ &emsp; AK(telefono)
+
+**Administrador**(administradorId, usuarioId)
+ &emsp; PK(administradorId)
+ &emsp; FK(usuarioId)/Usuario
+ &emsp; AK(usuarioId)
+
+**Pasajero**(pasajeroId, usuarioId)
+ &emsp; PK(pasajeroId)
+ &emsp; FK(usuarioId)/Usuario
+ &emsp; AK(usuarioId)
+
+**Conductor**(conductorId, usuarioId, carnetVerificado, fotoCarnet, tasaFiabilidad)
+ &emsp; PK(conductorId)
+ &emsp; FK(usuarioId)/Usuario
+ &emsp; AK(usuarioId)
+
+**Vehiculo**(vehiculoId, conductorId, matricula, marca, modelo, plazas, consumoMedio)
+ &emsp; PK(vehiculoId)
+ &emsp; FK(conductorId)/Conductor
+ &emsp; AK(matricula)
+
+**PuntoFisico**(puntoFisicoId, direccion, localidad, provincia, pais, codigoPostal)
+ &emsp; PK(puntoFisicoId)
+ &emsp; AK(direccion, localidad, provincia, pais, codigoPostal)
+
+**Viaje**(viajeId, vehiculoId, puntoOrigenId, puntoDestinoId, fechaHoraSalida, fechaHoraLlegada, costePlaza, plazasReservadas, plazasDisponibles, distancia, estado, motivoCancelacion)
+ &emsp; PK(viajeId)
+ &emsp; FK(vehiculoId)/Vehiculo
+ &emsp; FK(puntoOrigenId)/PuntoFisico
+ &emsp; FK(puntoDestinoId)/PuntoFisico
+ &emsp; FK(estado)/EstadoViaje
+
+**Reserva**(reservaId, pasajeroId, viajeId, fecha, estado)
+ &emsp; PK(reservaId)
+ &emsp; FK(pasajeroId)/Pasajero
+ &emsp; FK(viajeId)/Viaje
+ &emsp; FK(estado)/EstadoReserva
+
+**Pago**(pagoId, reservaId, importe, fecha, estado)
+ &emsp; PK(pagoId)
+ &emsp; FK(reservaId)/Reserva
+ &emsp; FK(estado)/EstadoPago
+
+**Mensaje**(mensajeId, viajeId, emisorId, receptorId, contenido, fechaHora)
+ &emsp; PK(mensajeId)
+ &emsp; FK(viajeId)/Viaje
+ &emsp; FK(emisorId)/Usuario
+ &emsp; FK(receptorId)/Usuario
+
+**Valoracion**(valoracionId, viajeId, emisorId, receptorId, estrellas, contenido, fechaHora)
+ &emsp; PK(valoracionId)
+ &emsp; FK(viajeId)/Viaje
+ &emsp; FK(emisorId)/Usuario
+ &emsp; FK(receptorId)/Usuario
+
+**EstadoViaje**(estadoViajeId, nombre)
+ &emsp; PK(estadoViajeId)
+ &emsp; AK(nombre)
+
+**EstadoReserva**(estadoReservaId, nombre)
+ &emsp; PK(estadoReservaId)
+ &emsp; AK(nombre)
+
+**EstadoPago**(estadoPagoId, nombre)
+ &emsp; PK(estadoPagoId)
+ &emsp; AK(nombre)
 
 ### 7.1.  Justificación de la estrategia de transformación de jerarquías
 
-- si se identificaron jerarquías en el MC.
+La clasificación de Usuario es completa y disjunta: todo usuario tiene obligatoriamente un rol asignado (Administrador, Pasajero o Conductor) y no puede tener más de uno a la vez (RI-01).
 
+Descartamos una única tabla con todos los atributos. Los datos propios del conductor (carnet verificado y foto del carnet) no aplican a pasajeros ni administradores. Con una sola tabla, la mayoría de las filas tendrían esos campos vacíos (valores nulos) y haría falta añadir restricciones para controlar qué rol rellena qué campos.
+
+Por eso creamos una tabla central Usuario con los datos comunes a los tres roles (nombre, apellidos, email, teléfono, contraseña, fecha de nacimiento y foto del DNI) y una tabla hija por rol, que referencia a Usuario mediante usuarioId. Así se evitan nulos y duplicidad de información. Además, usuarioId es clave alternativa en las tablas hijas, de modo que cada usuario aparece como mucho una vez en cada una.
+
+La disjunción (que no esté en dos tablas hijas a la vez) y la completitud (que esté en alguna) no se pueden expresar con restricciones declarativas, así que se controlarán con triggers en el entregable 3.
 
 ### 8. Matriz de trazabilidad MC/SQL (opcional):
 
@@ -498,15 +572,15 @@ Como el viaje no ha finalizado, no se pueden poner valoraciones.
 - Incluir Reglas de negocio — Constraints/Triggers en las matrices de trazabilidad para el entregable 3
 
 |       | EntidadX   | AsociaciónX  | RestricciónX  | Entidad2 ...   | 
-|:------- |:-------|:-------|:-------|:-------|
+|:-------|:-------|:-------|:-------|:-------|
 | TABLA-1 |        |        |        |        |
 | TABLA-2 |        |        |        |        |
 | TABLA-3 |        |        |        |        |
 | TABLA-4 |        |        |        |        |
-| TRIG-1  |        |        |        |        |
-| TRIG-2  | X      | X      |        | X      |
-| TRIG-3  |        | X      |        | X      |
-| TRIG-4  |        |        | X      |        |
+| TRIG-1 |        |        |        |        |
+| TRIG-2 | X      | X      |        | X      |
+| TRIG-3 |        | X      |        | X      |
+| TRIG-4 |        |        | X      |        |
 | CONST-1 |        |        |        |        |
 | CONST-2 | X      | X      |        | X      |
 | CONST-3 |        | X      |        | X      |
@@ -516,16 +590,5 @@ Se consideran todo tipo de constraints declarativas (aquellas definidas durante 
 -- fin entregable 3 --
 
 ## Referencias
-
-
-- Apuntes de la asignatura en la Enseñanza Virtual.
-
-- Repositorios de GitHub de la organización IISSI1-IS-2026.
-
-- Manual de usuario de MariaDB.
-
-- Documentación de GitHub sobre el formato Markdown.
-
-
 
 
