@@ -485,76 +485,76 @@ Como el viaje no ha finalizado, no se pueden poner valoraciones.
 
 ## 7. Modelo relacional en 3FN
 
-**Usuario**(usuarioId, nombre, apellidos, email, telefono, contraseña, fechaNacimiento, fotoDNI)
- &emsp; PK(usuarioId)
- &emsp; AK(email)
- &emsp; AK(telefono)
+**Usuario**(usuarioId, nombre, apellidos, email, telefono, contraseña, fechaNacimiento, fotoDNI)  
+ &emsp; PK(usuarioId)  
+ &emsp; AK(email)  
+ &emsp; AK(telefono)  
 
-**Administrador**(administradorId, usuarioId)
- &emsp; PK(administradorId)
- &emsp; FK(usuarioId)/Usuario
- &emsp; AK(usuarioId)
+**Administrador**(administradorId, usuarioId)  
+ &emsp; PK(administradorId)  
+ &emsp; FK(usuarioId)/Usuario  
+ &emsp; AK(usuarioId)  
 
-**Pasajero**(pasajeroId, usuarioId)
- &emsp; PK(pasajeroId)
- &emsp; FK(usuarioId)/Usuario
- &emsp; AK(usuarioId)
+**Pasajero**(pasajeroId, usuarioId)  
+ &emsp; PK(pasajeroId)  
+ &emsp; FK(usuarioId)/Usuario  
+ &emsp; AK(usuarioId)  
 
-**Conductor**(conductorId, usuarioId, carnetVerificado, fotoCarnet, tasaFiabilidad)
- &emsp; PK(conductorId)
- &emsp; FK(usuarioId)/Usuario
- &emsp; AK(usuarioId)
+**Conductor**(conductorId, usuarioId, carnetVerificado, fotoCarnet, tasaFiabilidad)  
+ &emsp; PK(conductorId)  
+ &emsp; FK(usuarioId)/Usuario  
+ &emsp; AK(usuarioId)  
 
-**Vehiculo**(vehiculoId, conductorId, matricula, marca, modelo, plazas, consumoMedio)
- &emsp; PK(vehiculoId)
- &emsp; FK(conductorId)/Conductor
- &emsp; AK(matricula)
+**Vehiculo**(vehiculoId, conductorId, matricula, marca, modelo, plazas, consumoMedio)  
+ &emsp; PK(vehiculoId)  
+ &emsp; FK(conductorId)/Conductor  
+ &emsp; AK(matricula)  
 
-**PuntoFisico**(puntoFisicoId, direccion, localidad, provincia, pais, codigoPostal)
- &emsp; PK(puntoFisicoId)
- &emsp; AK(direccion, localidad, provincia, pais, codigoPostal)
+**PuntoFisico**(puntoFisicoId, direccion, localidad, provincia, pais, codigoPostal)  
+ &emsp; PK(puntoFisicoId)  
+ &emsp; AK(direccion, localidad, provincia, pais, codigoPostal)  
 
-**Viaje**(viajeId, vehiculoId, puntoOrigenId, puntoDestinoId, fechaHoraSalida, fechaHoraLlegada, costePlaza, plazasReservadas, plazasDisponibles, distancia, estado, motivoCancelacion)
- &emsp; PK(viajeId)
- &emsp; FK(vehiculoId)/Vehiculo
- &emsp; FK(puntoOrigenId)/PuntoFisico
- &emsp; FK(puntoDestinoId)/PuntoFisico
- &emsp; FK(estado)/EstadoViaje
+**Viaje**(viajeId, vehiculoId, puntoOrigenId, puntoDestinoId, fechaHoraSalida, fechaHoraLlegada, costePlaza, plazasReservadas, plazasDisponibles, distancia, estado, motivoCancelacion)  
+ &emsp; PK(viajeId)  
+ &emsp; FK(vehiculoId)/Vehiculo  
+ &emsp; FK(puntoOrigenId)/PuntoFisico  
+ &emsp; FK(puntoDestinoId)/PuntoFisico  
+ &emsp; FK(estado)/EstadoViaje  
 
-**Reserva**(reservaId, pasajeroId, viajeId, fecha, estado)
- &emsp; PK(reservaId)
- &emsp; FK(pasajeroId)/Pasajero
- &emsp; FK(viajeId)/Viaje
- &emsp; FK(estado)/EstadoReserva
+**Reserva**(reservaId, pasajeroId, viajeId, fecha, estado)  
+ &emsp; PK(reservaId)  
+ &emsp; FK(pasajeroId)/Pasajero  
+ &emsp; FK(viajeId)/Viaje  
+ &emsp; FK(estado)/EstadoReserva  
 
-**Pago**(pagoId, reservaId, importe, fecha, estado)
- &emsp; PK(pagoId)
- &emsp; FK(reservaId)/Reserva
- &emsp; FK(estado)/EstadoPago
+**Pago**(pagoId, reservaId, importe, fecha, estado)  
+ &emsp; PK(pagoId)  
+ &emsp; FK(reservaId)/Reserva  
+ &emsp; FK(estado)/EstadoPago  
 
-**Mensaje**(mensajeId, viajeId, emisorId, receptorId, contenido, fechaHora)
- &emsp; PK(mensajeId)
- &emsp; FK(viajeId)/Viaje
- &emsp; FK(emisorId)/Usuario
- &emsp; FK(receptorId)/Usuario
+**Mensaje**(mensajeId, viajeId, emisorId, receptorId, contenido, fechaHora)  
+ &emsp; PK(mensajeId)  
+ &emsp; FK(viajeId)/Viaje  
+ &emsp; FK(emisorId)/Usuario  
+ &emsp; FK(receptorId)/Usuario  
 
-**Valoracion**(valoracionId, viajeId, emisorId, receptorId, estrellas, contenido, fechaHora)
- &emsp; PK(valoracionId)
- &emsp; FK(viajeId)/Viaje
- &emsp; FK(emisorId)/Usuario
- &emsp; FK(receptorId)/Usuario
+**Valoracion**(valoracionId, viajeId, emisorId, receptorId, estrellas, contenido, fechaHora)  
+ &emsp; PK(valoracionId)  
+ &emsp; FK(viajeId)/Viaje  
+ &emsp; FK(emisorId)/Usuario  
+ &emsp; FK(receptorId)/Usuario  
 
-**EstadoViaje**(estadoViajeId, nombre)
- &emsp; PK(estadoViajeId)
- &emsp; AK(nombre)
+**EstadoViaje**(estadoViajeId, nombre)  
+ &emsp; PK(estadoViajeId)  
+ &emsp; AK(nombre)  
 
-**EstadoReserva**(estadoReservaId, nombre)
- &emsp; PK(estadoReservaId)
- &emsp; AK(nombre)
+**EstadoReserva**(estadoReservaId, nombre)  
+ &emsp; PK(estadoReservaId)  
+ &emsp; AK(nombre)  
 
-**EstadoPago**(estadoPagoId, nombre)
- &emsp; PK(estadoPagoId)
- &emsp; AK(nombre)
+**EstadoPago**(estadoPagoId, nombre)  
+ &emsp; PK(estadoPagoId)  
+ &emsp; AK(nombre)  
 
 ### 7.1.  Justificación de la estrategia de transformación de jerarquías
 
