@@ -515,7 +515,7 @@ Como el viaje no ha finalizado, no se pueden poner valoraciones.
  &emsp; AK(direccion, localidad, provincia, pais, codigoPostal)  
 
 **Viaje**(viajeId, vehiculoId, puntoOrigenId, puntoDestinoId, fechaHoraSalida, fechaHoraLlegada, costePlaza, plazasReservadas, plazasDisponibles, distancia, estado, motivoCancelacion)  
- &emsp; PK(viajeId)  
+ &emsp; PK(viajeId)
  &emsp; FK(vehiculoId)/Vehiculo  
  &emsp; FK(puntoOrigenId)/PuntoFisico  
  &emsp; FK(puntoDestinoId)/PuntoFisico  
@@ -558,13 +558,13 @@ Como el viaje no ha finalizado, no se pueden poner valoraciones.
 
 ### 7.1.  Justificación de la estrategia de transformación de jerarquías
 
-- Jerarquía de Usuario Completa/Disjunta (Administrador, Pasajero, Conductor)
+La clasificación de Usuario es completa y disjunta: todo usuario tiene obligatoriamente un rol asignado (Administrador, Pasajero o Conductor) y no puede tener más de uno a la vez (RI-01).
 
-La restricción {completa, disjunta} nos indica que estamos ante una jerarquía donde la clasificación de Usuario es completa (todo usuario del sistema debe tener un rol asignado por obligación, ya sea Administrador, Pasajero o Conductor) y disjunta (no es posible actuar bajo dos perfiles simultáneamente).
+Descartamos una única tabla con todos los atributos. Los datos propios del conductor (carnet verificado y foto del carnet) no aplican a pasajeros ni administradores. Con una sola tabla, la mayoría de las filas tendrían esos campos vacíos (valores nulos) y haría falta añadir restricciones para controlar qué rol rellena qué campos.
 
-Descartamos agruparlo todo en una sola tabla porque los conductores tienen datos específicos (como la foto del carnet o si este está verificado) que los demás no tienen. Además, cada rol tiene sus propias relaciones con otras clases como Reserva o Vehículo. Si hubiéramos usado una sola tabla para esta generalización, tendríamos cientos de filas con los campos específicos de la subclase vacíos, lo cual no es eficiente y dificultaría las relaciones de cada rol.
+Por eso creamos una tabla central Usuario con los datos comunes a los tres roles (nombre, apellidos, email, teléfono, contraseña, fecha de nacimiento y foto del DNI) y una tabla hija por rol, que referencia a Usuario mediante usuarioId. Así se evitan nulos y duplicidad de información. Además, usuarioId es clave alternativa en las tablas hijas, de modo que cada usuario aparece como mucho una vez en cada una.
 
-Por eso, decidimos dividir los datos creando una tabla por cada clase, una tabla central Usuario para el correo, la contraseña y los datos personales evitando duplicaciones en tres tablas distintas, y tablas hijas específicas para cada rol. Así mantenemos la base de datos ordenada, sin huecos vacíos y sin repetir información.
+La disjunción (que no esté en dos tablas hijas a la vez) y la completitud (que esté en alguna) no se pueden expresar con restricciones declarativas, así que se controlarán con triggers en el entregable 3.
 
 ### 8. Matriz de trazabilidad MC/SQL (opcional):
 
