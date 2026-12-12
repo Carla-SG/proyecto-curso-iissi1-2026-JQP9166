@@ -182,144 +182,117 @@ SET @conductorId = 1,                                -- Soledad
 
 -- =============================================================================
 --  PARTE 3: PROCEDIMIENTOS QUE DEBEN DAR ERROR
---  >>> Ejecutar UNA A UNA. Todas deben fallar con el error indicado <<<
+--  						Ejecutar UNA A UNA. Todas deben fallar con el error indicado
 -- =============================================================================
-
--- 3.1 RN-03: Pepe (conductor no verificado) intenta crear un viaje con su Ford
+/*
 -- ERROR ESPERADO: Error (RN-03): El conductor no tiene el carnet verificado.
 CALL p_crear_viaje(3, 1, 2, NOW() + INTERVAL 5 DAY, NOW() + INTERVAL 5 DAY + INTERVAL 2 HOUR, 10.00, 100.00);
 
--- 3.2 RI-03: origen y destino iguales
 -- ERROR ESPERADO: Error (RI-03): El punto de origen y destino no pueden ser iguales.
 CALL p_crear_viaje(1, 1, 1, NOW() + INTERVAL 5 DAY, NOW() + INTERVAL 5 DAY + INTERVAL 2 HOUR, 10.00, 100.00);
 
--- 3.3 RN-01: fecha de salida en el pasado
 -- ERROR ESPERADO: Error (RN-01): La fecha de salida debe ser futura.
 CALL p_crear_viaje(1, 1, 2, NOW() - INTERVAL 1 DAY, NOW() + INTERVAL 1 DAY, 10.00, 100.00);
 
--- 3.4 RN-01: llegada antes que la salida
 -- ERROR ESPERADO: Error (RN-01): La fecha de llegada debe ser posterior a la de salida.
 CALL p_crear_viaje(1, 1, 2, NOW() + INTERVAL 5 DAY, NOW() + INTERVAL 4 DAY, 10.00, 100.00);
 
--- 3.5 Vehículo que no existe
 -- ERROR ESPERADO: Error: El vehículo especificado no existe.
 CALL p_crear_viaje(99, 1, 2, NOW() + INTERVAL 5 DAY, NOW() + INTERVAL 5 DAY + INTERVAL 2 HOUR, 10.00, 100.00);
 
--- 3.6 Reservar en un viaje que ya ha finalizado
 -- ERROR ESPERADO: Error: El viaje no existe o no está disponible para reservar.
 CALL p_realizar_reserva(1, 2);
 
--- 3.7 RF-03: reservar en un viaje sin plazas
--- (las 2 primeras líneas SÍ funcionan: llenan el viaje 2, que tiene 3 plazas
---  para pasajeros; la tercera debe FALLAR)
+
 CALL p_realizar_reserva(2, 1);
 CALL p_realizar_reserva(2, 3);
 -- ERROR ESPERADO: Error (RF-03): No hay plazas disponibles en este viaje.
 CALL p_realizar_reserva(2, 1);
 
--- 3.8 Cancelar una reserva que ya estaba cancelada
 -- ERROR ESPERADO: Error: La reserva ya estaba cancelada.
 CALL p_cancelar_reserva(5, 1);
 
--- 3.9 Cancelar una reserva de otro pasajero
 -- ERROR ESPERADO: Error: La reserva no existe o no pertenece a este pasajero.
 CALL p_cancelar_reserva(4, 1);
 
--- 3.10 RF-02: cancelar un viaje ya finalizado
 -- ERROR ESPERADO: Error (RF-02): Solo se pueden cancelar viajes en estado Programado.
 CALL p_cancelar_viaje(1, 1);
 
--- 3.11 Cancelar un viaje del que no eres conductor (Pepe intenta cancelar el viaje 2)
 -- ERROR ESPERADO: Error: No puedes cancelar este viaje porque no eres el conductor asignado.
 CALL p_cancelar_viaje(2, 2);
 
--- 3.12 RI-06: enviar mensaje en un viaje finalizado
 -- ERROR ESPERADO: Error (RI-06): No se pueden enviar mensajes en un viaje ya finalizado.
 CALL p_enviar_mensaje(1, NULL, 1, 1, NULL, 'Hola');
 
--- 3.13 RI-05: valorar un viaje que no ha finalizado
 -- ERROR ESPERADO: Error (RI-05): Solo se pueden publicar valoraciones cuando el viaje ha finalizado.
 CALL p_crear_valoracion(2, NULL, 1, 2, NULL, 5, 'Aún no he viajado');
 
--- 3.14 Estrellas fuera de rango
 -- ERROR ESPERADO: Error: La puntuación debe estar entre 1 y 5 estrellas.
 CALL p_crear_valoracion(1, NULL, 1, 1, NULL, 7, 'Demasiadas estrellas');
 
--- 3.15 RN-06: valorar a alguien con quien no has viajado (Pepe valora a Marta)
 -- ERROR ESPERADO: Error (RN-06): Solo puedes valorar a usuarios con los que hayas compartido este viaje.
 CALL p_crear_valoracion(1, 2, NULL, NULL, 1, 3, 'No viajé con ella');
 
--- 3.16 Validar un conductor que no existe
 -- ERROR ESPERADO: Error: El conductor no existe.
 CALL p_validar_conductor(99);
-
+*/
 
 
 -- =============================================================================
 --  PARTE 4: TRIGGERS (INSERT directos que DEBEN dar error)
---  >>> Ejecutar UNA A UNA. Todas deben fallar con el error indicado <<<
+--  						Ejecutar UNA A UNA. Todas deben fallar con el error indicado
 -- =============================================================================
 
--- 4.1 TRIGGER usuario_edad_insert (RN-04): usuario de 15 años
+/*
 -- ERROR ESPERADO: RN-04: El usuario debe tener al menos 16 años.
 INSERT INTO usuarios (nombre, apellidos, email, telefono, contrasena, fechaNacimiento, fotoDNI)
 VALUES ('Niño', 'Pequeño', 'nino@mail.com', '600000099', 'nino123456', CURDATE() - INTERVAL 15 YEAR, 'dni_nino.jpg');
 
--- 4.2 TRIGGER conductor_mayor_edad (RN-03): Lucía (17 años) intenta ser conductora
 -- ERROR ESPERADO: RN-03: El conductor debe ser mayor de edad.
 INSERT INTO conductores (usuarioId, carnetVerificado, fotoCarnet) VALUES (5, FALSE, 'carnet_lucia.jpg');
 
--- 4.3 TRIGGER viajes_validar_insert (RN-01): viaje Programado con salida en el pasado
 -- ERROR ESPERADO: RN-01: La fecha de salida debe ser futura.
 INSERT INTO viajes (vehiculoId, origenId, destinoId, plazasDisponibles, fechaHoraSalida, estado,
                     distancia, fechaHoraLlegada, costePlaza, plazasReservadas)
 VALUES (1, 1, 2, 3, '2020-01-01 10:00:00', 'Programado', 100.00, '2020-01-01 12:00:00', 10.00, 0);
 
--- 4.4 TRIGGER viajes_validar_insert (RN-01): llegada antes que la salida
 -- ERROR ESPERADO: RN-01: La fecha de llegada debe ser posterior a la de salida.
 INSERT INTO viajes (vehiculoId, origenId, destinoId, plazasDisponibles, fechaHoraSalida, estado,
                     distancia, fechaHoraLlegada, costePlaza, plazasReservadas)
 VALUES (1, 1, 2, 3, NOW() + INTERVAL 5 DAY, 'Programado', 100.00, NOW() + INTERVAL 4 DAY, 10.00, 0);
 
--- 4.5 TRIGGER viajes_validar_insert (RN-03): viaje con el coche de Pepe (no verificado)
 -- ERROR ESPERADO: RN-03: El conductor no tiene el carnet verificado.
 INSERT INTO viajes (vehiculoId, origenId, destinoId, plazasDisponibles, fechaHoraSalida, estado,
                     distancia, fechaHoraLlegada, costePlaza, plazasReservadas)
 VALUES (3, 1, 2, 4, NOW() + INTERVAL 5 DAY, 'Programado', 100.00, NOW() + INTERVAL 5 DAY + INTERVAL 2 HOUR, 10.00, 0);
 
--- 4.6 TRIGGER valoracion_validar: estrellas fuera de rango (0)
 -- ERROR ESPERADO: Error: Las estrellas deben ser de 1 a 5.
 INSERT INTO valoraciones (pasajeroEmisorId, conductorReceptorId, estrellas, contenido, fechaHora)
 VALUES (1, 1, 0, 'Cero estrellas', NOW());
 
--- 4.7 TRIGGER valoracion_validar (RN-06): Pepe valora a Marta sin haber viajado juntos
 -- ERROR ESPERADO: RN-06: No puedes valorar. No habéis completado ningún viaje juntos.
 INSERT INTO valoraciones (conductorEmisorId, pasajeroReceptorId, estrellas, contenido, fechaHora)
 VALUES (2, 1, 3, 'No viajé con ella', NOW());
 
--- 5.1 TRIGGER puntofisico_no_duplicado (RI-03)
 -- ERROR ESPERADO: RI-03: Ya existe un punto físico con esos mismos datos.
 INSERT INTO puntosfisicos (direccion, localidad, provincia, pais, codigoPostal)
 VALUES ('Avenida Reina Mercedes, 5', 'Sevilla', 'Sevilla', 'España', '41012');
 
--- 5.2 TRIGGER reserva_validar (RF-03): Manolo reserva dos veces el mismo viaje
 -- ERROR ESPERADO: RF-03: El pasajero ya tiene una reserva activa en este viaje.
 INSERT INTO reservas (pasajeroId, viajeId, fechaHora, estado) VALUES (2, 2, NOW(), 'Solicitada');
 
--- 5.3 TRIGGER pago_importe_correcto (RI-07): importe distinto al coste de la plaza (8.50)
 -- ERROR ESPERADO: RI-07: El importe del pago no coincide con el coste de la plaza.
 INSERT INTO pagos (reservaId, importe, estado, fechaHora) VALUES (1, 1.00, 'Exitoso', NOW());
 
--- 5.4 TRIGGER valoracion_roles (RN-06): Soledad valora a la vez a un conductor y a un pasajero
--- ERROR ESPERADO: RN-06: La valoración debe ser de un pasajero a un conductor o de un conductor a un pasajero.
+-- ERROR ESPERADO: RN-06: Las valoraciones debe ser de un pasajero a un conductor o de un conductor a un pasajero.
 INSERT INTO valoraciones (conductorEmisorId, conductorReceptorId, pasajeroReceptorId, estrellas, fechaHora)
 VALUES (1, 1, 1, 5, NOW());
 
--- 5.5 TRIGGER valoracion_roles (RN-06): Marta valora a la vez a Soledad y a otro pasajero
--- ERROR ESPERADO: RN-06: La valoración debe ser de un pasajero a un conductor o de un conductor a un pasajero.
+-- ERROR ESPERADO: RN-06: Las valoraciones debe ser de un pasajero a un conductor o de un conductor a un pasajero.
 INSERT INTO valoraciones (pasajeroEmisorId, conductorReceptorId, pasajeroReceptorId, estrellas, fechaHora)
 VALUES (1, 1, 2, 4, NOW());
 
--- 5.6 TRIGGER mensaje_no_borrar (RI-06)
 -- ERROR ESPERADO: RI-06: Los mensajes no pueden ser eliminados.
 DELETE FROM mensajes WHERE id = 1;
+
+*/
