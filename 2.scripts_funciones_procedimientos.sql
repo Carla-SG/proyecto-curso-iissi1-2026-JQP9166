@@ -200,7 +200,7 @@ BEGIN
     VALUES (v_reservaId, v_importe, 'Pendiente', NOW());
 
     UPDATE viajes
-    SET plazasDisponibles = plazasDisponibles - 1,
+    SET plazasDisponibles = plazasDisponibles - 1, 
         plazasReservadas = plazasReservadas + 1
     WHERE id = p_viajeId;
 END //

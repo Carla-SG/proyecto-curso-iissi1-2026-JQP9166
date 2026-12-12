@@ -10,6 +10,26 @@ DROP TABLE IF EXISTS pasajeros;
 DROP TABLE IF EXISTS administradores;
 DROP TABLE IF EXISTS usuarios;
 
+-- BORRAR TODO:
+/*
+DROP FUNCTION IF EXISTS f_importe;
+DROP FUNCTION IF EXISTS f_plazas_disponibles;
+DROP FUNCTION IF EXISTS f_precio_recomendado;
+DROP FUNCTION IF EXISTS f_tasa_fiabilidad;
+
+DROP PROCEDURE IF EXISTS p_aceptar_reserva;
+DROP PROCEDURE IF EXISTS p_buscar_viajes;
+DROP PROCEDURE IF EXISTS p_cancelar_reserva;
+DROP PROCEDURE IF EXISTS p_cancelar_viaje;
+DROP PROCEDURE IF EXISTS p_crear_viaje;
+DROP PROCEDURE IF EXISTS p_crear_valoracion;
+DROP PROCEDURE IF EXISTS p_enviar_mensaje;
+DROP PROCEDURE IF EXISTS p_historial_viajes;
+DROP PROCEDURE IF EXISTS p_pagar_reserva;
+DROP PROCEDURE IF EXISTS p_realizar_reserva;
+DROP PROCEDURE IF EXISTS p_validar_conductor;
+*/
+
 CREATE TABLE usuarios (
     id INT PRIMARY KEY AUTO_INCREMENT,
     nombre VARCHAR(100) NOT NULL,
@@ -83,7 +103,7 @@ CREATE TABLE viajes (
     costePlaza DECIMAL(5,2) NOT NULL,
     plazasReservadas INT NOT NULL,
     FOREIGN KEY (vehiculoId) REFERENCES vehiculos(id)
-        ON DELETE CASCADE
+        ON DELETE CASCADE -- cambio a cascade pq si fuese SET NULL, daria error del check pq el id seria null
         ON UPDATE CASCADE,
     FOREIGN KEY (origenId) REFERENCES puntosfisicos(id)
         ON DELETE CASCADE
@@ -128,7 +148,7 @@ CREATE TABLE valoraciones (
     contenido TEXT,
     fechaHora DATETIME NOT NULL,
     FOREIGN KEY (pasajeroEmisorId) REFERENCES pasajeros(id)
-        ON DELETE CASCADE
+        ON DELETE CASCADE -- lo pongo en cascade pq si fuese null, no cumple el consttraint y da error
         ON UPDATE CASCADE,
     FOREIGN KEY (pasajeroReceptorId) REFERENCES pasajeros(id)
         ON DELETE CASCADE

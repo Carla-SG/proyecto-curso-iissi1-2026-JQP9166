@@ -7,6 +7,11 @@ DROP TRIGGER IF EXISTS viajes_validar_insert;
 DROP TRIGGER IF EXISTS viajes_validar_update;
 DROP TRIGGER IF EXISTS valoracion_validar;
 DROP TRIGGER IF EXISTS valoracion_actualizar_media_insert;
+DROP TRIGGER IF EXISTS puntofisico_no_duplicado;
+DROP TRIGGER IF EXISTS reserva_validar;
+DROP TRIGGER IF EXISTS pago_importe_correcto;
+DROP TRIGGER IF EXISTS valoracion_roles; 
+DROP TRIGGER IF EXISTS mensaje_no_borrar;
 
 DELIMITER //
 
@@ -109,9 +114,10 @@ FOR EACH ROW
 BEGIN
     DECLARE viajesTerminados INT DEFAULT 0;
 
-    IF NEW.estrellas < 1 OR NEW.estrellas > 5 THEN
+    IF NOT((NEW.pasajeroEmisorId IS NOT NULL AND NEW.pasajeroReceptorId IS NULL AND NEW.conductorEmisorId IS NULL AND NEW.conductorReceptorId IS NOT NULL) OR
+        (NEW.pasajeroEmisorId IS NULL AND NEW.pasajeroReceptorId IS NOT NULL AND NEW.conductorEmisorId IS NOT NULL AND NEW.conductorReceptorId IS NULL)) THEN
         SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'Error: Las estrellas deben ser de 1 a 5.';
+        SET MESSAGE_TEXT = 'Error: Las valoraciones deben ser de un pasajero a un conductor o de un conductor a un pasajero.';
     END IF;
 
     SELECT COUNT(*) INTO viajesTerminados
@@ -145,7 +151,6 @@ BEGIN
 END //
 
 
-DROP TRIGGER IF EXISTS puntofisico_no_duplicado //
 CREATE TRIGGER puntofisico_no_duplicado BEFORE INSERT ON puntosfisicos
 FOR EACH ROW
 BEGIN
@@ -163,7 +168,6 @@ BEGIN
 END //
 
 
-DROP TRIGGER IF EXISTS reserva_validar //
 CREATE TRIGGER reserva_validar BEFORE INSERT ON reservas
 FOR EACH ROW
 BEGIN
@@ -184,7 +188,6 @@ BEGIN
 END //
 
 
-DROP TRIGGER IF EXISTS pago_importe_correcto //
 CREATE TRIGGER pago_importe_correcto BEFORE INSERT ON pagos
 FOR EACH ROW
 BEGIN
@@ -202,7 +205,6 @@ BEGIN
 END //
 
 
-DROP TRIGGER IF EXISTS valoracion_roles //
 CREATE TRIGGER valoracion_roles BEFORE INSERT ON valoraciones
 FOR EACH ROW
 BEGIN
@@ -218,7 +220,6 @@ BEGIN
 END //
 
 
-DROP TRIGGER IF EXISTS mensaje_no_borrar //
 CREATE TRIGGER mensaje_no_borrar BEFORE DELETE ON mensajes
 FOR EACH ROW
 BEGIN

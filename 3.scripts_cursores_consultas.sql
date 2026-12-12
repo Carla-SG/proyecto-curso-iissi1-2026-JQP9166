@@ -1,3 +1,5 @@
+-- consultar viajes futuros
+-- si quiero, puedo fultrar por origen y/o destino ocn @origen y @destino
 SELECT
     v.id AS viajeId,
     v.fechaHoraSalida,
