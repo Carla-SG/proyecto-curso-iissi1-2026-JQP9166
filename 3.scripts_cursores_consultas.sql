@@ -18,7 +18,7 @@ JOIN puntosfisicos pd ON v.destinoId = pd.id
 JOIN vehiculos vh ON v.vehiculoId = vh.id
 JOIN conductores c ON vh.conductorId = c.id
 JOIN usuarios u ON c.usuarioId = u.id
-WHERE v.fechaHoraSalida > NOW()
+WHERE v.fechaHoraSalida > SYSDATE()
   AND v.estado NOT IN ('Finalizado', 'Cancelado')
   AND (@origen IS NULL OR po.localidad = @origen)
   AND (@destino IS NULL OR pd.localidad = @destino)
@@ -38,7 +38,7 @@ JOIN puntosfisicos pd ON v.destinoId = pd.id
 JOIN vehiculos vh ON v.vehiculoId = vh.id
 WHERE vh.conductorId = @conductorId
   AND v.estado = 'Programado'
-  AND v.fechaHoraSalida > NOW()
+  AND v.fechaHoraSalida > SYSDATE()
 ORDER BY v.fechaHoraSalida ASC;
 
 
@@ -47,7 +47,7 @@ SELECT
     v.plazasDisponibles,
     (v.plazasDisponibles > 0
         AND v.estado = 'Programado'
-        AND v.fechaHoraSalida > NOW()) AS permiteReserva
+        AND v.fechaHoraSalida > SYSDATE()) AS permiteReserva
 FROM viajes v
 WHERE v.id = @viajeId;
 
@@ -194,7 +194,7 @@ JOIN puntosfisicos po ON v.origenId = po.id
 JOIN puntosfisicos pd ON v.destinoId = pd.id
 WHERE @fechaInicio <= @fechaFin
   AND DATE(v.fechaHoraSalida) BETWEEN @fechaInicio AND @fechaFin
-  AND v.fechaHoraSalida > NOW()
+  AND v.fechaHoraSalida > SYSDATE()
   AND v.estado NOT IN ('Finalizado', 'Cancelado')
 ORDER BY v.fechaHoraSalida ASC;
 
@@ -210,7 +210,7 @@ FROM viajes v
 JOIN puntosfisicos po ON v.origenId = po.id
 JOIN puntosfisicos pd ON v.destinoId = pd.id
 WHERE po.localidad = @origen
-  AND v.fechaHoraSalida > NOW()
+  AND v.fechaHoraSalida > SYSDATE()
   AND v.estado NOT IN ('Finalizado', 'Cancelado')
 ORDER BY v.fechaHoraSalida ASC;
 
@@ -221,6 +221,6 @@ WHERE NOT EXISTS (
     FROM viajes v
     JOIN puntosfisicos po ON v.origenId = po.id
     WHERE po.localidad = @origen
-      AND v.fechaHoraSalida > NOW()
+      AND v.fechaHoraSalida > SYSDATE()
       AND v.estado NOT IN ('Finalizado', 'Cancelado')
 );

@@ -101,7 +101,7 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Error (RI-03): El punto de origen y destino no pueden ser iguales.';
     END IF;
 
-    IF p_fechaHoraSalida <= NOW() THEN
+    IF p_fechaHoraSalida <= SYSDATE() THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Error (RN-01): La fecha de salida debe ser futura.';
     END IF;
 
@@ -191,13 +191,13 @@ BEGIN
     END IF;
 
     INSERT INTO reservas (pasajeroId, viajeId, fechaHora, estado)
-    VALUES (p_pasajeroId, p_viajeId, NOW(), 'Solicitada');
+    VALUES (p_pasajeroId, p_viajeId, SYSDATE(), 'Solicitada');
 
     SET v_reservaId = LAST_INSERT_ID();
     SET v_importe = f_importe(p_viajeId);
 
     INSERT INTO pagos (reservaId, importe, estado, fechaHora)
-    VALUES (v_reservaId, v_importe, 'Pendiente', NOW());
+    VALUES (v_reservaId, v_importe, 'Pendiente', SYSDATE());
 
     UPDATE viajes
     SET plazasDisponibles = plazasDisponibles - 1, 
@@ -241,7 +241,7 @@ BEGIN
         plazasReservadas = plazasReservadas - 1
     WHERE id = v_viajeId;
 
-    SET v_horas_antelacion = TIMESTAMPDIFF(HOUR, NOW(), v_fecha_salida);
+    SET v_horas_antelacion = TIMESTAMPDIFF(HOUR, SYSDATE(), v_fecha_salida);
 
     SELECT importe INTO v_importe_pagado
     FROM pagos
@@ -415,7 +415,7 @@ BEGIN
     ) VALUES (
         p_pasajero_emisorId, p_pasajero_receptorId,
         p_conductor_emisorId, p_conductor_receptorId,
-        p_contenido, NOW()
+        p_contenido, SYSDATE()
     );
 END //
 
@@ -468,7 +468,7 @@ BEGIN
     ) VALUES (
         p_pasajero_emisorId, p_pasajero_receptorId,
         p_conductor_emisorId, p_conductor_receptorId,
-        p_estrellas, p_contenido, NOW()
+        p_estrellas, p_contenido, SYSDATE()
     );
 
     IF p_conductor_receptorId IS NOT NULL THEN
@@ -516,7 +516,7 @@ BEGIN
 
     UPDATE pagos
     SET estado = 'Exitoso',
-        fechaHora = NOW()
+        fechaHora = SYSDATE()
     WHERE id = v_pagoId;
 END //
 

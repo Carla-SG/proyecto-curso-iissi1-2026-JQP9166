@@ -97,7 +97,7 @@ CREATE TABLE reservas (
     id INT PRIMARY KEY AUTO_INCREMENT,
     pasajeroId INT NOT NULL,
     viajeId INT NOT NULL,
-    fechaHora DATETIME NOT NULL,
+    fechaHora DATETIME NOT NULL DEFAULT SYSDATE(),
     estado ENUM('Solicitada', 'Aceptada', 'Cancelada') NOT NULL,
     FOREIGN KEY (pasajeroId) REFERENCES pasajeros(id)
         ON DELETE CASCADE
@@ -112,7 +112,7 @@ CREATE TABLE pagos (
     reservaId INT NOT NULL,
     importe DECIMAL(5,2) NOT NULL,
     estado ENUM('Pendiente', 'Exitoso', 'Reembolsado') NOT NULL,
-    fechaHora DATETIME NOT NULL,
+    fechaHora DATETIME NOT NULL DEFAULT SYSDATE(),
     FOREIGN KEY (reservaId) REFERENCES reservas(id)
         ON DELETE CASCADE
         ON UPDATE CASCADE
@@ -126,7 +126,7 @@ CREATE TABLE valoraciones (
     conductorReceptorId INT,
     estrellas INT NOT NULL CHECK(estrellas BETWEEN 1 and 5), 
     contenido TEXT,
-    fechaHora DATETIME NOT NULL,
+    fechaHora DATETIME NOT NULL DEFAULT SYSDATE(),
     FOREIGN KEY (pasajeroEmisorId) REFERENCES pasajeros(id)
         ON DELETE CASCADE -- lo pongo en cascade pq si fuese null, no cumple el consttraint y da error
         ON UPDATE CASCADE,
@@ -148,7 +148,7 @@ CREATE TABLE mensajes (
     conductorEmisorId INT,
     conductorReceptorId INT,
     contenido TEXT NOT NULL,
-    fechaHora DATETIME NOT NULL,
+    fechaHora DATETIME NOT NULL DEFAULT SYSDATE(),
     FOREIGN KEY (pasajeroEmisorId) REFERENCES pasajeros(id)
         ON DELETE CASCADE
         ON UPDATE CASCADE,

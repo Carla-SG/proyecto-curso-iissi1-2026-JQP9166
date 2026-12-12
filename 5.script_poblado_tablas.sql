@@ -69,20 +69,20 @@ INSERT INTO reservas (pasajeroId, viajeId, fechaHora, estado) VALUES
 (1, 1, '2026-09-26 19:05:00', 'Aceptada'),    
 (2, 1, '2026-09-27 10:00:00', 'Aceptada'),    
 (3, 1, '2026-09-28 18:30:00', 'Aceptada'),    
-(2, 2, NOW(), 'Solicitada');  
+(2, 2, SYSDATE(), 'Solicitada');  
 -- 1.7 PAGOS
 INSERT INTO pagos (reservaId, importe, estado, fechaHora) VALUES
 (1, 8.50,  'Exitoso',   '2026-09-26 20:17:00'),
 (2, 8.50,  'Exitoso',   '2026-09-27 10:05:00'),
 (3, 8.50,  'Exitoso',   '2026-09-28 18:35:00'),
-(4, 20.75, 'Pendiente', NOW());
+(4, 20.75, 'Pendiente', SYSDATE());
 
 -- 1.8 MENSAJES 
 INSERT INTO mensajes (pasajeroEmisorId, pasajeroReceptorId, conductorEmisorId, conductorReceptorId, contenido, fechaHora) VALUES
 (1,NULL, NULL, 1,'¿Hay espacio disponible para llevar una maleta?', '2026-10-22 12:52:00'),
 (NULL, 1,1, NULL, 'Sí, hay espacio libre', '2026-10-22 17:30:00'),
-(2,NULL, NULL, 1,'¿Se puede retrasar la salida una hora?',NOW() - INTERVAL 1 HOUR),
-(NULL, 2,1,NULL, 'Vale, sin problema.', NOW());
+(2,NULL, NULL, 1,'¿Se puede retrasar la salida una hora?',SYSDATE() - INTERVAL 1 HOUR),
+(NULL, 2,1,NULL, 'Vale, sin problema.', SYSDATE());
 
 -- 1.9 VALORACIONES
 INSERT INTO valoraciones (pasajeroEmisorId, pasajeroReceptorId, conductorEmisorId, conductorReceptorId, estrellas, contenido, fechaHora) VALUES
@@ -113,7 +113,7 @@ SELECT f_precio_recomendado(101.50, 5.80, 0.00) AS precio_recomendado;   -- 10.1
 SELECT f_importe(2)            AS importe_viaje2;  -- 20.75
 
 -- 2.2 P1: CREAR VIAJE (crea el viaje 3: BMW, Sevilla -> San Fernando, dentro de 10 días)
-CALL p_crear_viaje(1, 1, 2, NOW() + INTERVAL 10 DAY, NOW() + INTERVAL 10 DAY + INTERVAL 90 MINUTE, 8.50, 101.50);
+CALL p_crear_viaje(1, 1, 2, SYSDATE() + INTERVAL 10 DAY, SYSDATE() + INTERVAL 10 DAY + INTERVAL 90 MINUTE, 8.50, 101.50);
 SELECT id, estado, plazasDisponibles, plazasReservadas FROM viajes WHERE id = 3;   -- Programado, 3, 0
 
 -- 2.3 P3: REALIZAR RESERVA (Marta reserva en el viaje 3 -> reserva 5)
@@ -143,7 +143,7 @@ SELECT f_tasa_fiabilidad(1) AS fiabilidad_soledad;                              
 
 -- 2.7 P6: BUSCAR VIAJES
 CALL p_buscar_viajes('Sevilla', 'Madrid', NULL);                                   -- sale el viaje 2
-CALL p_buscar_viajes('Sevilla', 'Madrid', DATE(NOW() + INTERVAL 7 DAY));           -- sale el viaje 2
+CALL p_buscar_viajes('Sevilla', 'Madrid', DATE(SYSDATE() + INTERVAL 7 DAY));           -- sale el viaje 2
 
 -- 2.8 P7: HISTORIAL DE VIAJES
 CALL p_historial_viajes(4);   -- Soledad (conductora): viajes 1, 2 y 3
@@ -169,8 +169,8 @@ SET @conductorId = 1,                                -- Soledad
     @viajeId     = 2,
     @origen      = 'Sevilla',
     @destino     = NULL,
-    @salida      = NOW() + INTERVAL 20 DAY,          -- CO8: vehículos libres entre estas fechas
-    @llegada     = NOW() + INTERVAL 20 DAY + INTERVAL 3 HOUR,
+    @salida      = SYSDATE() + INTERVAL 20 DAY,          -- CO8: vehículos libres entre estas fechas
+    @llegada     = SYSDATE() + INTERVAL 20 DAY + INTERVAL 3 HOUR,
     @fechaInicio = CURDATE(),
     @fechaFin    = CURDATE() + INTERVAL 30 DAY;
 -- Resultados esperados más importantes:
@@ -186,19 +186,19 @@ SET @conductorId = 1,                                -- Soledad
 -- =============================================================================
 /*
 -- ERROR ESPERADO: Error (RN-03): El conductor no tiene el carnet verificado.
-CALL p_crear_viaje(3, 1, 2, NOW() + INTERVAL 5 DAY, NOW() + INTERVAL 5 DAY + INTERVAL 2 HOUR, 10.00, 100.00);
+CALL p_crear_viaje(3, 1, 2, SYSDATE() + INTERVAL 5 DAY, SYSDATE() + INTERVAL 5 DAY + INTERVAL 2 HOUR, 10.00, 100.00);
 
 -- ERROR ESPERADO: Error (RI-03): El punto de origen y destino no pueden ser iguales.
-CALL p_crear_viaje(1, 1, 1, NOW() + INTERVAL 5 DAY, NOW() + INTERVAL 5 DAY + INTERVAL 2 HOUR, 10.00, 100.00);
+CALL p_crear_viaje(1, 1, 1, SYSDATE() + INTERVAL 5 DAY, SYSDATE() + INTERVAL 5 DAY + INTERVAL 2 HOUR, 10.00, 100.00);
 
 -- ERROR ESPERADO: Error (RN-01): La fecha de salida debe ser futura.
-CALL p_crear_viaje(1, 1, 2, NOW() - INTERVAL 1 DAY, NOW() + INTERVAL 1 DAY, 10.00, 100.00);
+CALL p_crear_viaje(1, 1, 2, SYSDATE() - INTERVAL 1 DAY, SYSDATE() + INTERVAL 1 DAY, 10.00, 100.00);
 
 -- ERROR ESPERADO: Error (RN-01): La fecha de llegada debe ser posterior a la de salida.
-CALL p_crear_viaje(1, 1, 2, NOW() + INTERVAL 5 DAY, NOW() + INTERVAL 4 DAY, 10.00, 100.00);
+CALL p_crear_viaje(1, 1, 2, SYSDATE() + INTERVAL 5 DAY, SYSDATE() + INTERVAL 4 DAY, 10.00, 100.00);
 
 -- ERROR ESPERADO: Error: El vehículo especificado no existe.
-CALL p_crear_viaje(99, 1, 2, NOW() + INTERVAL 5 DAY, NOW() + INTERVAL 5 DAY + INTERVAL 2 HOUR, 10.00, 100.00);
+CALL p_crear_viaje(99, 1, 2, SYSDATE() + INTERVAL 5 DAY, SYSDATE() + INTERVAL 5 DAY + INTERVAL 2 HOUR, 10.00, 100.00);
 
 -- ERROR ESPERADO: Error: El viaje no existe o no está disponible para reservar.
 CALL p_realizar_reserva(1, 2);
@@ -259,38 +259,38 @@ VALUES (1, 1, 2, 3, '2020-01-01 10:00:00', 'Programado', 100.00, '2020-01-01 12:
 -- ERROR ESPERADO: RN-01: La fecha de llegada debe ser posterior a la de salida.
 INSERT INTO viajes (vehiculoId, origenId, destinoId, plazasDisponibles, fechaHoraSalida, estado,
                     distancia, fechaHoraLlegada, costePlaza, plazasReservadas)
-VALUES (1, 1, 2, 3, NOW() + INTERVAL 5 DAY, 'Programado', 100.00, NOW() + INTERVAL 4 DAY, 10.00, 0);
+VALUES (1, 1, 2, 3, SYSDATE() + INTERVAL 5 DAY, 'Programado', 100.00, SYSDATE() + INTERVAL 4 DAY, 10.00, 0);
 
 -- ERROR ESPERADO: RN-03: El conductor no tiene el carnet verificado.
 INSERT INTO viajes (vehiculoId, origenId, destinoId, plazasDisponibles, fechaHoraSalida, estado,
                     distancia, fechaHoraLlegada, costePlaza, plazasReservadas)
-VALUES (3, 1, 2, 4, NOW() + INTERVAL 5 DAY, 'Programado', 100.00, NOW() + INTERVAL 5 DAY + INTERVAL 2 HOUR, 10.00, 0);
+VALUES (3, 1, 2, 4, SYSDATE() + INTERVAL 5 DAY, 'Programado', 100.00, SYSDATE() + INTERVAL 5 DAY + INTERVAL 2 HOUR, 10.00, 0);
 
 -- ERROR ESPERADO: Error: Las estrellas deben ser de 1 a 5.
 INSERT INTO valoraciones (pasajeroEmisorId, conductorReceptorId, estrellas, contenido, fechaHora)
-VALUES (1, 1, 0, 'Cero estrellas', NOW());
+VALUES (1, 1, 0, 'Cero estrellas', SYSDATE());
 
 -- ERROR ESPERADO: RN-06: No puedes valorar. No habéis completado ningún viaje juntos.
 INSERT INTO valoraciones (conductorEmisorId, pasajeroReceptorId, estrellas, contenido, fechaHora)
-VALUES (2, 1, 3, 'No viajé con ella', NOW());
+VALUES (2, 1, 3, 'No viajé con ella', SYSDATE());
 
 -- ERROR ESPERADO: RI-03: Ya existe un punto físico con esos mismos datos.
 INSERT INTO puntosfisicos (direccion, localidad, provincia, pais, codigoPostal)
 VALUES ('Avenida Reina Mercedes, 5', 'Sevilla', 'Sevilla', 'España', '41012');
 
 -- ERROR ESPERADO: RF-03: El pasajero ya tiene una reserva activa en este viaje.
-INSERT INTO reservas (pasajeroId, viajeId, fechaHora, estado) VALUES (2, 2, NOW(), 'Solicitada');
+INSERT INTO reservas (pasajeroId, viajeId, fechaHora, estado) VALUES (2, 2, SYSDATE(), 'Solicitada');
 
 -- ERROR ESPERADO: RI-07: El importe del pago no coincide con el coste de la plaza.
-INSERT INTO pagos (reservaId, importe, estado, fechaHora) VALUES (1, 1.00, 'Exitoso', NOW());
+INSERT INTO pagos (reservaId, importe, estado, fechaHora) VALUES (1, 1.00, 'Exitoso', SYSDATE());
 
 -- ERROR ESPERADO: RN-06: Las valoraciones debe ser de un pasajero a un conductor o de un conductor a un pasajero.
 INSERT INTO valoraciones (conductorEmisorId, conductorReceptorId, pasajeroReceptorId, estrellas, fechaHora)
-VALUES (1, 1, 1, 5, NOW());
+VALUES (1, 1, 1, 5, SYSDATE());
 
 -- ERROR ESPERADO: RN-06: Las valoraciones debe ser de un pasajero a un conductor o de un conductor a un pasajero.
 INSERT INTO valoraciones (pasajeroEmisorId, conductorReceptorId, pasajeroReceptorId, estrellas, fechaHora)
-VALUES (1, 1, 2, 4, NOW());
+VALUES (1, 1, 2, 4, SYSDATE());
 
 -- ERROR ESPERADO: RI-06: Los mensajes no pueden ser eliminados.
 DELETE FROM mensajes WHERE id = 1;

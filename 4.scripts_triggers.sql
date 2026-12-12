@@ -60,7 +60,7 @@ BEGIN
         SET MESSAGE_TEXT = 'RI-03: El punto de origen y destino no pueden ser iguales.';
     END IF;
 
-    IF NEW.estado = 'Programado' AND NEW.fechaHoraSalida <= NOW() THEN
+    IF NEW.estado = 'Programado' AND NEW.fechaHoraSalida <= SYSDATE() THEN
         SIGNAL SQLSTATE '45000'
         SET MESSAGE_TEXT = 'RN-01: La fecha de salida debe ser futura.';
     END IF;
