@@ -1,22 +1,3 @@
-SET FOREIGN_KEY_CHECKS = 0;
-
-TRUNCATE TABLE mensajes;
-TRUNCATE TABLE valoraciones;
-TRUNCATE TABLE pagos;
-TRUNCATE TABLE reservas;
-TRUNCATE TABLE viajes;
-TRUNCATE TABLE vehiculos;
-TRUNCATE TABLE puntosfisicos;
-TRUNCATE TABLE conductores;
-TRUNCATE TABLE pasajeros;
-TRUNCATE TABLE administradores;
-TRUNCATE TABLE usuarios;
-
-SET FOREIGN_KEY_CHECKS = 1;
--- =============================================================================
---  PARTE 1: POBLADO 
--- =============================================================================
--- 1.1 USUARIOS
 INSERT INTO usuarios (nombre, apellidos, email, telefono, contrasena, fechaNacimiento, fotoDNI) VALUES
 ('Ana',     'Admin Ruiz',     'ana@charlacar.com',     '600000001', 'admin12345', '1980-04-12', 'dni_ana.jpg'),     
 ('Marta',   'López García',   'marta@mail.com',        '600000002', 'marta12345', '2005-03-10', 'dni_marta.jpg'),  
@@ -26,7 +7,6 @@ INSERT INTO usuarios (nombre, apellidos, email, telefono, contrasena, fechaNacim
 ('Pepe',    'Sin Carnet',     'pepe@mail.com',         '600000006', 'pepe123456', '1985-02-02', 'dni_pepe.jpg'),   
 ('Rocío',   'Nueva Vega',     'rocio@mail.com',        '600000007', 'rocio12345', '1995-07-07', 'dni_rocio.jpg');  
 
--- 1.2 ROLES 
 INSERT INTO administradores (usuarioId) VALUES (1);   
 
 INSERT INTO pasajeros (usuarioId) VALUES
@@ -39,57 +19,48 @@ INSERT INTO conductores (usuarioId, carnetVerificado, fotoCarnet) VALUES
 (6, FALSE, 'carnet_pepe.jpg'),      
 (7, FALSE, 'carnet_rocio.jpg');     
 
--- 1.3 VEHÍCULOS
 INSERT INTO vehiculos (conductorId, matricula, marca, modelo, plazas, consumoMedio) VALUES
 (1, '1234BCD', 'BMW',  'Serie 1', 4, 5.80),  
 (1, '5678FGH', 'Seat', 'Ibiza',   4, 5.20),  
 (2, '9012JKL', 'Ford', 'Focus',   4, 6.00);  
 
--- 1.4 PUNTOS FÍSICOS
 INSERT INTO puntosfisicos (direccion, localidad, provincia, pais, codigoPostal) VALUES
 ('Avenida Reina Mercedes, 5', 'Sevilla',      'Sevilla', 'España', '41012'), 
 ('Calle Amargura, 21',        'San Fernando', 'Cádiz',   'España', '11100'),  
 ('Calle Tajo, 7',             'Sevilla',      'Sevilla', 'España', '41012'),   
 ('Calle de Sevilla, 1',       'Madrid',       'Madrid',  'España', '28014');   
 
--- 1.5 VIAJES 
--- Viaje 1: Sevilla -> San Fernando con el BMW. YA FINALIZADO (fecha pasada).
 INSERT INTO viajes (vehiculoId, origenId, destinoId, plazasDisponibles, fechaHoraSalida, estado,
                     distancia, fechaHoraLlegada, costePlaza, plazasReservadas) VALUES
 (1, 1, 2, 0, '2026-10-25 13:00:00', 'Finalizado', 101.50, '2026-10-25 14:30:00', 8.50, 3);
 
--- Viaje 2: Sevilla -> Madrid con el Seat Ibiza. PROGRAMADO.
 INSERT INTO viajes (vehiculoId, origenId, destinoId, plazasDisponibles, fechaHoraSalida, estado,
                     distancia, fechaHoraLlegada, costePlaza, plazasReservadas) VALUES
 (2, 3, 4, 2, TIMESTAMP(CURDATE() + INTERVAL 7 DAY, '13:00:00'), 'Programado',
  394.00, TIMESTAMP(CURDATE() + INTERVAL 7 DAY, '18:45:00'), 20.75, 1);
 
--- 1.6 RESERVAS
 INSERT INTO reservas (pasajeroId, viajeId, fechaHora, estado) VALUES
 (1, 1, '2026-09-26 19:05:00', 'Aceptada'),    
 (2, 1, '2026-09-27 10:00:00', 'Aceptada'),    
 (3, 1, '2026-09-28 18:30:00', 'Aceptada'),    
 (2, 2, SYSDATE(), 'Solicitada');  
--- 1.7 PAGOS
+
 INSERT INTO pagos (reservaId, importe, estado, fechaHora) VALUES
 (1, 8.50,  'Exitoso',   '2026-09-26 20:17:00'),
 (2, 8.50,  'Exitoso',   '2026-09-27 10:05:00'),
 (3, 8.50,  'Exitoso',   '2026-09-28 18:35:00'),
 (4, 20.75, 'Pendiente', SYSDATE());
 
--- 1.8 MENSAJES 
 INSERT INTO mensajes (pasajeroEmisorId, pasajeroReceptorId, conductorEmisorId, conductorReceptorId, contenido, fechaHora) VALUES
 (1,NULL, NULL, 1,'¿Hay espacio disponible para llevar una maleta?', '2026-10-22 12:52:00'),
 (NULL, 1,1, NULL, 'Sí, hay espacio libre', '2026-10-22 17:30:00'),
 (2,NULL, NULL, 1,'¿Se puede retrasar la salida una hora?',SYSDATE() - INTERVAL 1 HOUR),
 (NULL, 2,1,NULL, 'Vale, sin problema.', SYSDATE());
 
--- 1.9 VALORACIONES
 INSERT INTO valoraciones (pasajeroEmisorId, pasajeroReceptorId, conductorEmisorId, conductorReceptorId, estrellas, contenido, fechaHora) VALUES
 (1,    NULL, NULL, 1,    2, 'Sólo habla de política',          '2026-10-31 14:35:00'),   -- Marta -> Soledad
 (NULL, 1,    1,    NULL, 3, 'Chica maja pero muy callada',     '2026-11-01 11:46:00');   -- Soledad -> Marta
 
--- Comprobación  del poblado
 SELECT 'usuarios' AS tabla, COUNT(*) AS filas FROM usuarios   -- 7
 UNION ALL SELECT 'administradores',       COUNT(*) FROM administradores   -- 1
 UNION ALL SELECT 'conductores',       COUNT(*) FROM conductores  -- 3
@@ -100,10 +71,6 @@ UNION ALL SELECT 'pagos',        COUNT(*) FROM pagos          -- 4
 UNION ALL SELECT 'mensajes',     COUNT(*) FROM mensajes       -- 4
 UNION ALL SELECT 'valoraciones', COUNT(*) FROM valoraciones  -- 2
 UNION ALL SELECT 'vehiculos', COUNT(*) FROM vehiculos;       -- 3
-
--- =============================================================================
---  PARTE 2: FUNCIONES Y PROCEDIMIENTOS
--- =============================================================================
 
 -- 2.1 FUNCIONES -------------------------------------------------------------
 SELECT f_plazas_disponibles(1) AS plazas_viaje1;   -- 0  (BMW 4 plazas - conductor - 3 reservas)
@@ -173,18 +140,7 @@ SET @conductorId = 1,                                -- Soledad
     @llegada     = SYSDATE() + INTERVAL 20 DAY + INTERVAL 3 HOUR,
     @fechaInicio = CURDATE(),
     @fechaFin    = CURDATE() + INTERVAL 30 DAY;
--- Resultados esperados más importantes:
---   CO1 -> viaje 2              CO5 conductor -> 2 valoraciones (Marta 2, Manolo 4)
---   CO6 -> 1 pago de Lucía      CO8 -> BMW e Ibiza (libres en esas fechas)
---   CO9 -> viaje 3 con el mensaje "Cancelo el viaje porque tengo el coche en el taller"
 
-
-
--- =============================================================================
---  PARTE 3: PROCEDIMIENTOS QUE DEBEN DAR ERROR
---  						Ejecutar UNA A UNA. Todas deben fallar con el error indicado
--- =============================================================================
-/*
 -- ERROR ESPERADO: Error (RN-03): El conductor no tiene el carnet verificado.
 CALL p_crear_viaje(3, 1, 2, SYSDATE() + INTERVAL 5 DAY, SYSDATE() + INTERVAL 5 DAY + INTERVAL 2 HOUR, 10.00, 100.00);
 
@@ -235,16 +191,8 @@ CALL p_crear_valoracion(1, 2, NULL, NULL, 1, 3, 'No viajé con ella');
 
 -- ERROR ESPERADO: Error: El conductor no existe.
 CALL p_validar_conductor(99);
-*/
 
-
--- =============================================================================
---  PARTE 4: TRIGGERS (INSERT directos que DEBEN dar error)
---  						Ejecutar UNA A UNA. Todas deben fallar con el error indicado
--- =============================================================================
-
-/*
--- ERROR ESPERADO: RN-04: El usuario debe tener al menos 16 años.
+-- ERROR ESPERADO: RN-04: El usuario debe tener al menos 16 años.(triggers)
 INSERT INTO usuarios (nombre, apellidos, email, telefono, contrasena, fechaNacimiento, fotoDNI)
 VALUES ('Niño', 'Pequeño', 'nino@mail.com', '600000099', 'nino123456', CURDATE() - INTERVAL 15 YEAR, 'dni_nino.jpg');
 
@@ -295,4 +243,3 @@ VALUES (1, 1, 2, 4, SYSDATE());
 -- ERROR ESPERADO: RI-06: Los mensajes no pueden ser eliminados.
 DELETE FROM mensajes WHERE id = 1;
 
-*/

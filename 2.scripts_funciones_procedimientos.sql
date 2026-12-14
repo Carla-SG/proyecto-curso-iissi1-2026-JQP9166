@@ -1,3 +1,20 @@
+DROP FUNCTION IF EXISTS f_importe;
+DROP FUNCTION IF EXISTS f_plazas_disponibles;
+DROP FUNCTION IF EXISTS f_precio_recomendado;
+DROP FUNCTION IF EXISTS f_tasa_fiabilidad;
+
+DROP PROCEDURE IF EXISTS p_aceptar_reserva;
+DROP PROCEDURE IF EXISTS p_buscar_viajes;
+DROP PROCEDURE IF EXISTS p_cancelar_reserva;
+DROP PROCEDURE IF EXISTS p_cancelar_viaje;
+DROP PROCEDURE IF EXISTS p_crear_viaje;
+DROP PROCEDURE IF EXISTS p_crear_valoracion;
+DROP PROCEDURE IF EXISTS p_enviar_mensaje;
+DROP PROCEDURE IF EXISTS p_historial_viajes;
+DROP PROCEDURE IF EXISTS p_pagar_reserva;
+DROP PROCEDURE IF EXISTS p_realizar_reserva;
+DROP PROCEDURE IF EXISTS p_validar_conductor;
+
 DELIMITER //
 CREATE OR REPLACE FUNCTION f_plazas_disponibles(p_viajeId INT)
 RETURNS INT
