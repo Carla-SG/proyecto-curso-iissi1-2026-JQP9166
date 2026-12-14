@@ -67,7 +67,7 @@ WHERE p.id = @pasajeroId
   AND c.id = @conductorId
 ORDER BY m.fechaHora ASC;
 
---ultimas valoraciones recibidas por el conductor
+-- ultimas valoraciones recibidas por el conductor
 (SELECT
     val.fechaHora,
     val.estrellas,
@@ -84,7 +84,7 @@ UNION ALL
  WHERE NOT EXISTS (SELECT 1 FROM valoraciones
                    WHERE conductorReceptorId = @conductorId));
 
---ultimas valoraciones recibidas por el pasajero
+-- ultimas valoraciones recibidas por el pasajero
 (SELECT
     val.fechaHora,
     val.estrellas,
@@ -102,7 +102,7 @@ UNION ALL
  WHERE NOT EXISTS (SELECT 1 FROM valoraciones
                    WHERE pasajeroReceptorId = @pasajeroId));
 
---pagos del pasajero
+-- pagos del pasajero
 SELECT
     pg.id AS pagoId,
     pg.importe,
@@ -119,7 +119,7 @@ JOIN puntosfisicos pd ON v.destinoId = pd.id
 WHERE r.pasajeroId = @pasajeroId
 ORDER BY pg.fechaHora DESC;
 
---usuarios registrados y rol
+-- usuarios registrados y rol
 SELECT
     u.id,
     u.nombre,
@@ -138,7 +138,7 @@ LEFT JOIN conductores c ON c.usuarioId = u.id
 LEFT JOIN pasajeros p ON p.usuarioId = u.id
 ORDER BY u.apellidos, u.nombre;
 
---vehiculos disponibles para un viaje
+-- vehiculos disponibles para un viaje
 SELECT
     vh.id AS vehiculoId,
     vh.matricula,
@@ -182,7 +182,7 @@ WHERE r.pasajeroId = @pasajeroId
   AND v.estado = 'Cancelado'
 ORDER BY v.fechaHoraSalida DESC;
 
---viajes en un rango de fechas
+-- viajes en un rango de fechas
 SELECT
     v.id AS viajeId,
     v.fechaHoraSalida,
@@ -199,7 +199,7 @@ WHERE @fechaInicio <= @fechaFin
   AND v.estado NOT IN ('Finalizado', 'Cancelado')
 ORDER BY v.fechaHoraSalida ASC;
 
---viajes desde un origen
+-- viajes desde un origen
 SELECT
     v.id AS viajeId,
     v.fechaHoraSalida,
