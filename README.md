@@ -91,11 +91,11 @@ La interfaz, divide a los usuarios entre 3 roles disjuntos: administrador, pasaj
 **Para** reportar y solucionar problemas de manera rápida en cualquier momento.  
 
 ### 3.2. Usuarios del sistema
-|**Administrador**| Encargado de revisar y mantener el correcto funcionamiento de la plataforma. Gestiona usuarios (conductores y pasajeros), revisa y modera publicaciones de viajes, resuelve incidencias y garantiza el cumplimiento de las políticas y términos de uso. |
+| Rol | Descripción |
 |:--|:--|
-|**Conductor** | Usuario que publica los viajes que va a realizar, proporcionando información como la ruta, fecha, hora de salida, número de plazas. Es responsable de ofrecer una experiencia segura y confiable, al igual que mantener a los pasajeros informados de futuros imprevistos(retraso, anulación,...).|
-| **Pasajero**| Usuario que busca y reserva una plaza disponible en un viaje publicado. Una vez seleccionado y confirmado el viaje que mejor se adapte a sus necesidades, debe cumplir con las condiciones del conductor, como la puntualidad. |
-
+| **Administrador** | Encargado de revisar y mantener el correcto funcionamiento de la plataforma. Gestiona usuarios (conductores y pasajeros), revisa y modera publicaciones de viajes, resuelve incidencias y garantiza el cumplimiento de las políticas y términos de uso. |
+| **Conductor** | Usuario que publica los viajes que va a realizar, proporcionando información como la ruta, fecha, hora de salida, número de plazas. Es responsable de ofrecer una experiencia segura y confiable, al igual que mantener a los pasajeros informados de futuros imprevistos (retraso, anulación,...). |
+| **Pasajero** | Usuario que busca y reserva una plaza disponible en un viaje publicado. Una vez seleccionado y confirmado el viaje que mejor se adapte a sus necesidades, debe cumplir con las condiciones del conductor, como la puntualidad. |
 
 ## 4. Catálogo de requisitos
 
@@ -106,7 +106,7 @@ La interfaz, divide a los usuarios entre 3 roles disjuntos: administrador, pasaj
 **Quiero** ver los viajes disponibles actualmente que vayan desde un punto físico a otro,   
 **Para** comprobar si algún viaje se ajusta a mis necesidades.
 
-**Prueba de aceptación**
+###### *Pruebas de aceptación*  
 - No aparecerán los viajes finalizados ni cancelados.
 - Aparecerán ordenados por fecha de salida.
 
@@ -117,7 +117,7 @@ La interfaz, divide a los usuarios entre 3 roles disjuntos: administrador, pasaj
 **Quiero** que al cancelar un viaje, el sistema consulte que el viaje no ha comenzado ni que ya esté cancelado,    
 **Para** no crear errores ni notificaciones falsas.
 
-**Prueba de aceptación**
+###### *Pruebas de aceptación*  
 - Podemos cancelar un viaje no iniciado y no cancelado. 
 - Una vez iniciado, el sistema no permite cancelar un viaje.
 - Se debe aplicar RN-02.
@@ -129,7 +129,7 @@ La interfaz, divide a los usuarios entre 3 roles disjuntos: administrador, pasaj
 **Quiero** que al reservar un viaje, el sistema consulte si hay plazas disponibles,     
 **Para** realizar el viaje sin problemas.  
 
-**Prueba de aceptación**
+###### *Pruebas de aceptación*  
 - El sistema no debe permitir la reserva si el viaje no tiene plazas disponibles.
 - Los pasajeros y conductor pueden ver la confirmación de su viaje y los detalles de la misma.
 
@@ -140,7 +140,7 @@ La interfaz, divide a los usuarios entre 3 roles disjuntos: administrador, pasaj
 **Quiero** consultar los mensajes intercambiados entre conductor y pasajero  
 **Para** poder comprobar los cambios realizados.
 
-**Prueba de aceptación**
+###### *Pruebas de aceptación*  
 - No se bloqueará la consulta aun si el viaje se ha cancelado.
 - Se mostrarán todos los mensajes intercambiados.
 
@@ -151,7 +151,7 @@ La interfaz, divide a los usuarios entre 3 roles disjuntos: administrador, pasaj
 **Quiero** que al reservar un viaje, el sistema consulte las últimas valoraciones de cada usuario y la muestre,   
 **Para** tener información acerca del usuario con el que voy a viajar.  
 
-**Prueba de aceptación**
+###### *Pruebas de aceptación*  
 - El sistema mostrará 3 valoraciones por usuario.
 - Si no se disponen valoraciones de un usuario, saldrá un mensaje indicándolo.
 - Se debe aplicar RN-06.
@@ -163,7 +163,7 @@ La interfaz, divide a los usuarios entre 3 roles disjuntos: administrador, pasaj
 **Quiero** consultar los pagos que he realizado en la plataforma, 
 **Para** comprobar los precios que pagué por otros viajes.
 
-**Prueba de aceptación**
+###### *Pruebas de aceptación*  
 - El sistema muestra los pagos realizados, pendientes y cancelados.  
 - Se debe aplicar RN-05.
 
@@ -174,7 +174,7 @@ La interfaz, divide a los usuarios entre 3 roles disjuntos: administrador, pasaj
 **Quiero** consultar los usuarios registrados en la plataforma,       
 **Para** manejar los perfiles registrados y crear estadísticas.
 
-**Prueba de aceptación**
+###### *Pruebas de aceptación*  
 - El sistema muestra los pasajeros, conductores y administradores registrados.
 - No se mostrará un usuario duplicado.
 
@@ -185,7 +185,7 @@ La interfaz, divide a los usuarios entre 3 roles disjuntos: administrador, pasaj
 **Quiero** consultar los vehículos disponibles para un viaje,   
 **Para** elegir el más adecuado para un viaje.  
 
-**Prueba de aceptación**
+###### *Pruebas de aceptación*  
 - El sistema no muestra un vehículo si faltan datos obligatorios o el formato de matrícula es inválido.
 - El sistema muestra los vehículos libres para ese viaje.
 
@@ -196,7 +196,7 @@ La interfaz, divide a los usuarios entre 3 roles disjuntos: administrador, pasaj
 **Quiero** un apartado de búsqueda de los puntos de origen y destino,        
 **Para** reservar mis viajes.  
 
-**Prueba de aceptación**
+###### *Pruebas de aceptación*  
 - El sistema muestra un mensaje si no se encuentran viajes con los criterios introducidos.
 - Se debe aplicar RN-01.
 
@@ -207,7 +207,7 @@ La interfaz, divide a los usuarios entre 3 roles disjuntos: administrador, pasaj
 **Quiero** ver la razón de cancelación de mi viaje,        
 **Para** conocer el por qué de la anulación.  
 
-**Prueba de aceptación**
+###### *Pruebas de aceptación*  
 - El sistema muestra la justificación al anular el viaje.
 - Se debe aplicar RN-02.
 
@@ -218,7 +218,7 @@ La interfaz, divide a los usuarios entre 3 roles disjuntos: administrador, pasaj
 **Quiero** filtrar los viajes disponibles dentro de un rango concreto de fechas,        
 **Para** planificar mis viajes en un periodo específico.  
 
-**Prueba de aceptación**
+###### *Pruebas de aceptación*  
 - El sistema validará que la fecha de inicio no sea posterior a la fecha de fin.
 - Solo se mostrarán los viajes cuya fecha de salida esté dentro del rango establecido.
 - Se debe aplicar RN-01.
@@ -230,7 +230,7 @@ La interfaz, divide a los usuarios entre 3 roles disjuntos: administrador, pasaj
 **Quiero** encontrar los viajes disponibles filtrando por la localidad de origen,        
 **Para** encontrar trayectos que salgan exactamente del sitio filtrado.  
 
-**Prueba de aceptación**
+###### *Pruebas de aceptación*  
 - El sistema mostrará todos los viajes activos cuyo campo o punto de salida coincida con la localidad introducida.  
 - Si no existen trayectos, se mostrará un aviso informando que no hay salidas disponibles.  
 - Se debe aplicar RN-01.
@@ -242,7 +242,7 @@ La interfaz, divide a los usuarios entre 3 roles disjuntos: administrador, pasaj
 **Quiero** que exista una identificación de <u>usuario</u>, que permita al <u>administrador</u>, a los <u>pasajeros</u> y a los <u>conductores</u> acceder a su perfil del sistema, mediante un nombre, sus apellidos, email, teléfono, contraseña,fecha de nacimiento y foto del DNI.  
 **Para** permitirles usar correctamente el sistema.  
 
-###### 🧪*Pruebas de aceptación*  
+###### *Pruebas de aceptación*  
 - Un usuario no puede tener asignado más de un rol entre administrador, conductor y pasajero.
 - La información podrá modificarse.
 
@@ -253,7 +253,7 @@ La interfaz, divide a los usuarios entre 3 roles disjuntos: administrador, pasaj
 **Quiero** un registro de los <u>viajes</u> en los que he participado, voy a participar o se han cancelado en el que pueda ver toda su información: fecha de salida, fecha de llegada, coste por plaza, plazas reservadas, plazas disponibles, estado y distancia. Además, me permitirá ver al <u>conductor</u> (el cual tendrá verificado su carnet de conducir, además de haber subido una foto de su carnet y tendrá una valoración media), con qué <u>vehículo</u> (y su información: matrícula, marca, modelo, plazas y consumo medio) y desde qué <u>punto físico</u> hasta qué otro,  
 **Para** llevar un control acerca de mis viajes.  
 
-###### 🧪*Pruebas de aceptación*  
+###### *Pruebas de aceptación*  
 - Puedo ver todos los viajes que realicé.
 - La información de los viajes no puede modificarse.
 
@@ -264,7 +264,7 @@ La interfaz, divide a los usuarios entre 3 roles disjuntos: administrador, pasaj
 **Quiero** ver los <u>puntos físicos</u> desde donde parte y a donde llega un viaje en el que participo, donde podré ver la dirección, localidad, provincia, país y código postal,   
 **Para** poder determinar si me conviene o no realizar el viaje.  
 
-###### 🧪*Pruebas de aceptación*  
+###### *Pruebas de aceptación*  
 - No existirán dos puntos físicos con las mismas entradas (no se permiten puntos físicos duplicados).
 - Un viaje no puede partir y llegar al mismo punto físico.
 
@@ -275,7 +275,7 @@ La interfaz, divide a los usuarios entre 3 roles disjuntos: administrador, pasaj
 **Quiero** ver cada <u>reserva</u> de viaje que he realizado, con la información acerca del estado y fecha de la misma.  
 **Para** poder organizarme y no olvidar el viaje programado.  
 
-###### 🧪*Pruebas de aceptación*  
+###### *Pruebas de aceptación*  
 - Si un viaje se cancela, desaparece del listado.
 - Puedo comprobar toda la información de los viajes.
 
@@ -286,7 +286,7 @@ La interfaz, divide a los usuarios entre 3 roles disjuntos: administrador, pasaj
 **Quiero** conocer las <u>valoraciones</u> que otros usuarios han realizado del viaje que realizamos juntos, incluyendo las estrellas, la fecha y el contenido opcional,  
 **Para** saber opiniones tuvieron sobre mí y poder mejorar de cara a próximos viajes.  
 
-###### 🧪*Pruebas de aceptación*  
+###### *Pruebas de aceptación*  
 - No se podrá publicar valoraciones hasta la finalización del viaje.
 - El sistema guarda y gestiona correctamente todas las valoraciones recibidas.
 - Se debe aplicar RN-06.
@@ -298,7 +298,7 @@ La interfaz, divide a los usuarios entre 3 roles disjuntos: administrador, pasaj
 **Quiero** intercambiar <u>mensajes</u> con los otros usuarios con los que voy a realizar un viaje,  
 **Para** concretar aspectos del viaje. 
 
-###### 🧪*Pruebas de aceptación*  
+###### *Pruebas de aceptación*  
 - No se podrá enviar mensajes si el viaje ha finalizado.
 - Los mensajes no podrán ser eliminados.
 
@@ -309,7 +309,7 @@ La interfaz, divide a los usuarios entre 3 roles disjuntos: administrador, pasaj
 **Quiero** tener  información acerca del estado del <u>pago</u>, que contenga el estado, la fecha y el importe, que vendrá recomendado para el creador del viaje por esta formula:(distancia (km) * consumo medio(l/100Km)) + extras(peajes) + comisión de CharlaCar(15%).  
 **Para** tener un pago seguro y que los viajes estén regidos por un precio justo.  
 
-###### 🧪*Pruebas de aceptación*  
+###### *Pruebas de aceptación*  
 - El sistema debe calcular automáticamente el precio recomendado.
 - Se debe aplicar RN-05.
 ---
@@ -319,7 +319,7 @@ La interfaz, divide a los usuarios entre 3 roles disjuntos: administrador, pasaj
 #### **RN-01: Fechas válidas**
 Solo será posible publicar viajes con la fecha de salida futura y la fecha de llegada posterior a la fecha de salida.  
 
-###### 🧪*Pruebas de aceptación*  
+###### *Pruebas de aceptación*  
 - Si intento publicar un viaje que sale mañana a las 18:00 y que llega a las 20:00, el sistema me permite publicarlo.  
 - Si intento publicar un viaje que sale mañana a las 18:00 y que llega hoy, el sistema NO me permite publicarlo.  
 
@@ -330,7 +330,7 @@ Si un pasajero cancela un viaje 24 horas antes o el conductor hace cambios en la
 Si en cambio es el conductor el  que cancela el viaje, su tasa de fiabilidad bajará y esto repercutirá en futuros viajes ya que los pasajeros verán dicha tasa. 
 En ambos casos el pasajero/conductor afectado será notificado con un aviso automático.
 
-###### 🧪*Pruebas de aceptación*  
+###### *Pruebas de aceptación*  
 - Al cancelar un viaje 12 horas antes de su inicio, el sistema me devuelve la mitad del importe.  
 - Si cancelo un viaje que ya ha iniciado, el sistema no me devuelve nada del importe.  
 
@@ -339,7 +339,7 @@ En ambos casos el pasajero/conductor afectado será notificado con un aviso auto
 #### **RN-03: Validación de conductor**
 Un conductor no podrá publicar ningún viaje ni ejercer de conductor en uno si aún no ha validado su permiso de conducir y por consiguiente su mayoría de edad. 
 
-###### 🧪*Pruebas de aceptación*  
+###### *Pruebas de aceptación*  
 - Si tengo validado el carnet de conducir e intento publicar un viaje, el sistema me permitirá publicarlo.  
 - Si no tengo validado el carnet de conducir e intento un viaje, el sistema NO me lo permitirá.  
 
@@ -348,7 +348,7 @@ Un conductor no podrá publicar ningún viaje ni ejercer de conductor en uno si 
 #### **RN-04: Validación de usuario**
 Ningún usuario podrá registrarse si no supera los 16 años y esto ha sido verificado con su DNI.
 
-###### 🧪*Pruebas de aceptación*  
+###### *Pruebas de aceptación*  
 - Puedo registrarme sin ningún problema si soy un usuario de 17 años.  
 - No puedo registrarme si lo intento y tengo 15 años.  
 
@@ -357,7 +357,7 @@ Ningún usuario podrá registrarse si no supera los 16 años y esto ha sido veri
 #### **RN-05: Pagos**
 El dinero abonado por el pasajero se guardará en la aplicación desde la reserva hasta el fin de viaje (evita fraudes).
 
-###### 🧪*Pruebas de aceptación*  
+###### *Pruebas de aceptación*  
 - Fui el conductor de un viaje que finalizó hace una semana, el sistema ya me ha abonado el importe.
 - Voy a ser el conductor de un viaje programado para la semana que viene, y el sistema no me abona el importe.
 
@@ -366,13 +366,11 @@ El dinero abonado por el pasajero se guardará en la aplicación desde la reserv
 #### **RN-06: Valoraciones**
 Los conductores pueden publicar valoraciones de los pasajeros que hayan viajado con él. A su vez, los pasajeros sólo pueden publicar valoraciones de los conductores con los que hayan viajado. 
 
-###### 🧪*Pruebas de aceptación*  
+###### *Pruebas de aceptación*  
 - Ayer viajé como pasajero de un viaje, y el sistema me permite valorar al conductor del mismo.  
 - La semana que viene voy a realizar un viaje, el sistema aún no me permite valorar al conductor.  
 
 ---
-
-### 4.2. Mapa de historias de usuario (opcional)
 
 ### 4.3. Requisitos no funcionales (opcional)
 
@@ -416,7 +414,6 @@ Los conductores pueden publicar valoraciones de los pasajeros que hayan viajado 
 **Quiero** que exista la capacidad de restaurar el servicio ante una caída en menos de 5 minutos  
 **Para** mantener la disponibilidad del servicio las 24 horas del día
 
--- fin entregable 1 --
 
 ## 5. Modelo conceptual
 
@@ -447,8 +444,6 @@ Como el viaje no ha finalizado, no se pueden poner valoraciones.
 
 ## 6. Matrices de trazabilidad
 
-- Matriz de trazabilidad entre los elementos del modelo conceptual y los requisitos.
-
 | | **Administrador** | **Usuario** | **Conductor** | **Pasajero** | **Vehículo** | **Viaje** | **Reserva** | **Pago** | **Valoración** | **Mensaje** | **Punto Físico** |
 |:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|
 | **RI-01** | | X | X | X | | | | | | | |
@@ -478,83 +473,64 @@ Como el viaje no ha finalizado, no se pueden poner valoraciones.
 | **RN-6** | | | X | X | | X | | | X | | |
 
 
-
-
-
--- fin entregable 2 --
-
 ## 7. Modelo relacional en 3FN
 
-**Usuario**(usuarioId, nombre, apellidos, email, telefono, contraseña, fechaNacimiento, fotoDNI)  
- &emsp; PK(usuarioId)  
- &emsp; AK(email)  
- &emsp; AK(telefono)  
+**Usuario**(usuarioId, nombre, apellidos, email, telefono, contrasena, fechaNacimiento, fotoDNI)  
+ &emsp; PK(usuarioId)  
+ &emsp; AK(email)  
 
 **Administrador**(administradorId, usuarioId)  
- &emsp; PK(administradorId)  
- &emsp; FK(usuarioId)/Usuario  
- &emsp; AK(usuarioId)  
+ &emsp; PK(administradorId)  
+ &emsp; FK(usuarioId)/Usuario  
+ &emsp; AK(usuarioId)  
 
 **Pasajero**(pasajeroId, usuarioId)  
- &emsp; PK(pasajeroId)  
- &emsp; FK(usuarioId)/Usuario  
- &emsp; AK(usuarioId)  
+ &emsp; PK(pasajeroId)  
+ &emsp; FK(usuarioId)/Usuario  
+ &emsp; AK(usuarioId)  
 
-**Conductor**(conductorId, usuarioId, carnetVerificado, fotoCarnet, tasaFiabilidad)  
- &emsp; PK(conductorId)  
- &emsp; FK(usuarioId)/Usuario  
- &emsp; AK(usuarioId)  
+**Conductor**(conductorId, usuarioId, carnetVerificado, fotoCarnet, valoracionMedia)  
+ &emsp; PK(conductorId)  
+ &emsp; FK(usuarioId)/Usuario  
+ &emsp; AK(usuarioId)  
 
 **Vehiculo**(vehiculoId, conductorId, matricula, marca, modelo, plazas, consumoMedio)  
- &emsp; PK(vehiculoId)  
- &emsp; FK(conductorId)/Conductor  
- &emsp; AK(matricula)  
+ &emsp; PK(vehiculoId)  
+ &emsp; FK(conductorId)/Conductor  
+ &emsp; AK(matricula)  
 
 **PuntoFisico**(puntoFisicoId, direccion, localidad, provincia, pais, codigoPostal)  
- &emsp; PK(puntoFisicoId)  
- &emsp; AK(direccion, localidad, provincia, pais, codigoPostal)  
+ &emsp; PK(puntoFisicoId)  
 
-**Viaje**(viajeId, vehiculoId, puntoOrigenId, puntoDestinoId, fechaHoraSalida, fechaHoraLlegada, costePlaza, plazasReservadas, plazasDisponibles, distancia, estado, motivoCancelacion)  
- &emsp; PK(viajeId)
+**Viaje**(viajeId, vehiculoId, origenId, destinoId, plazasDisponibles, fechaHoraSalida, estado, distancia, fechaHoraLlegada, costePlaza, plazasReservadas)  
+ &emsp; PK(viajeId)  
  &emsp; FK(vehiculoId)/Vehiculo  
- &emsp; FK(puntoOrigenId)/PuntoFisico  
- &emsp; FK(puntoDestinoId)/PuntoFisico  
- &emsp; FK(estado)/EstadoViaje  
+ &emsp; FK(origenId)/PuntoFisico  
+ &emsp; FK(destinoId)/PuntoFisico  
 
-**Reserva**(reservaId, pasajeroId, viajeId, fecha, estado)  
- &emsp; PK(reservaId)  
- &emsp; FK(pasajeroId)/Pasajero  
- &emsp; FK(viajeId)/Viaje  
- &emsp; FK(estado)/EstadoReserva  
+**Reserva**(reservaId, pasajeroId, viajeId, fechaHora, estado)  
+ &emsp; PK(reservaId)  
+ &emsp; FK(pasajeroId)/Pasajero  
+ &emsp; FK(viajeId)/Viaje  
 
-**Pago**(pagoId, reservaId, importe, fecha, estado)  
- &emsp; PK(pagoId)  
- &emsp; FK(reservaId)/Reserva  
- &emsp; FK(estado)/EstadoPago  
+**Pago**(pagoId, reservaId, importe, estado, fechaHora)  
+ &emsp; PK(pagoId)  
+ &emsp; FK(reservaId)/Reserva  
 
-**Mensaje**(mensajeId, viajeId, emisorId, receptorId, contenido, fechaHora)  
- &emsp; PK(mensajeId)  
- &emsp; FK(viajeId)/Viaje  
- &emsp; FK(emisorId)/Usuario  
- &emsp; FK(receptorId)/Usuario  
+**Mensaje**(mensajeId, pasajeroEmisorId, pasajeroReceptorId, conductorEmisorId, conductorReceptorId, contenido, fechaHora)  
+ &emsp; PK(mensajeId)  
+ &emsp; FK(pasajeroEmisorId)/Pasajero  
+ &emsp; FK(pasajeroReceptorId)/Pasajero  
+ &emsp; FK(conductorEmisorId)/Conductor  
+ &emsp; FK(conductorReceptorId)/Conductor  
 
-**Valoracion**(valoracionId, viajeId, emisorId, receptorId, estrellas, contenido, fechaHora)  
- &emsp; PK(valoracionId)  
- &emsp; FK(viajeId)/Viaje  
- &emsp; FK(emisorId)/Usuario  
- &emsp; FK(receptorId)/Usuario  
+**Valoracion**(valoracionId, pasajeroEmisorId, pasajeroReceptorId, conductorEmisorId, conductorReceptorId, estrellas, contenido, fechaHora)  
+ &emsp; PK(valoracionId)  
+ &emsp; FK(pasajeroEmisorId)/Pasajero  
+ &emsp; FK(pasajeroReceptorId)/Pasajero  
+ &emsp; FK(conductorEmisorId)/Conductor  
+ &emsp; FK(conductorReceptorId)/Conductor  
 
-**EstadoViaje**(estadoViajeId, nombre)  
- &emsp; PK(estadoViajeId)  
- &emsp; AK(nombre)  
-
-**EstadoReserva**(estadoReservaId, nombre)  
- &emsp; PK(estadoReservaId)  
- &emsp; AK(nombre)  
-
-**EstadoPago**(estadoPagoId, nombre)  
- &emsp; PK(estadoPagoId)  
- &emsp; AK(nombre)  
 
 ### 7.1.  Justificación de la estrategia de transformación de jerarquías
 
@@ -568,26 +544,7 @@ La disjunción (que no esté en dos tablas hijas a la vez) y la completitud (que
 
 ### 8. Matriz de trazabilidad MC/SQL (opcional):
 
-- Restricciones sobre el MC / Elementos del modelo tecnológico (SQL) (Triggers, checks, etc.)
-- Incluir Reglas de negocio — Constraints/Triggers en las matrices de trazabilidad para el entregable 3
 
-|       | EntidadX   | AsociaciónX  | RestricciónX  | Entidad2 ...   | 
-|:-------|:-------|:-------|:-------|:-------|
-| TABLA-1 |        |        |        |        |
-| TABLA-2 |        |        |        |        |
-| TABLA-3 |        |        |        |        |
-| TABLA-4 |        |        |        |        |
-| TRIG-1 |        |        |        |        |
-| TRIG-2 | X      | X      |        | X      |
-| TRIG-3 |        | X      |        | X      |
-| TRIG-4 |        |        | X      |        |
-| CONST-1 |        |        |        |        |
-| CONST-2 | X      | X      |        | X      |
-| CONST-3 |        | X      |        | X      |
-| CONST-4 |        |        | X      |        |
-
-Se consideran todo tipo de constraints declarativas (aquellas definidas durante el CREATE TABLE).
--- fin entregable 3 --
 
 ## Referencias
 
@@ -598,3 +555,5 @@ Se consideran todo tipo de constraints declarativas (aquellas definidas durante 
 - Ayuda SQL en HeidiSQL  
 
 - Manual MariaDB: https://mariadb.com/docs  
+
+- Ayuda de IA, mayoritariamente Claude, para creación de script de poblado y corrección de distintos fragmentos de código. 
