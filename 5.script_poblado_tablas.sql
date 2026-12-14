@@ -130,7 +130,6 @@ CALL p_validar_conductor(3);
 SELECT carnetVerificado FROM conductores WHERE id = 3;                             -- 1
 
 -- 2.12 VARIABLES PARA LAS CONSULTAS DEL SCRIPT 3
--- Ejecuta este SET y después las consultas del script 3 (CO1 ... C11).
 SET @conductorId = 1,                                -- Soledad
     @pasajeroId  = 3,                                -- Lucía (tiene el viaje 3 cancelado -> CO9)
     @viajeId     = 2,

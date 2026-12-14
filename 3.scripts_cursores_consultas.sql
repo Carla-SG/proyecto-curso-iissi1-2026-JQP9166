@@ -1,5 +1,4 @@
 -- consultar viajes futuros
--- si quiero, puedo fultrar por origen y/o destino ocn @origen y @destino
 SELECT
     v.id AS viajeId,
     v.fechaHoraSalida,
@@ -24,7 +23,7 @@ WHERE v.fechaHoraSalida > SYSDATE()
   AND (@destino IS NULL OR pd.localidad = @destino)
 ORDER BY v.fechaHoraSalida ASC;
 
-
+-- viajes que el conductor puede cancelar
 SELECT
     v.id AS viajeId,
     v.fechaHoraSalida,
@@ -41,7 +40,7 @@ WHERE vh.conductorId = @conductorId
   AND v.fechaHoraSalida > SYSDATE()
 ORDER BY v.fechaHoraSalida ASC;
 
-
+-- comprobar si un viaje permite reservas
 SELECT
     v.id AS viajeId,
     v.plazasDisponibles,
@@ -51,7 +50,7 @@ SELECT
 FROM viajes v
 WHERE v.id = @viajeId;
 
-
+-- mensajes entre conductor y pasajeros
 SELECT
     m.fechaHora,
     CASE WHEN m.pasajeroEmisorId IS NOT NULL
@@ -68,7 +67,7 @@ WHERE p.id = @pasajeroId
   AND c.id = @conductorId
 ORDER BY m.fechaHora ASC;
 
-
+--ultimas valoraciones recibidas por el conductor
 (SELECT
     val.fechaHora,
     val.estrellas,
@@ -85,6 +84,7 @@ UNION ALL
  WHERE NOT EXISTS (SELECT 1 FROM valoraciones
                    WHERE conductorReceptorId = @conductorId));
 
+--ultimas valoraciones recibidas por el pasajero
 (SELECT
     val.fechaHora,
     val.estrellas,
@@ -102,7 +102,7 @@ UNION ALL
  WHERE NOT EXISTS (SELECT 1 FROM valoraciones
                    WHERE pasajeroReceptorId = @pasajeroId));
 
-
+--pagos del pasajero
 SELECT
     pg.id AS pagoId,
     pg.importe,
@@ -119,7 +119,7 @@ JOIN puntosfisicos pd ON v.destinoId = pd.id
 WHERE r.pasajeroId = @pasajeroId
 ORDER BY pg.fechaHora DESC;
 
-
+--usuarios registrados y rol
 SELECT
     u.id,
     u.nombre,
@@ -138,7 +138,7 @@ LEFT JOIN conductores c ON c.usuarioId = u.id
 LEFT JOIN pasajeros p ON p.usuarioId = u.id
 ORDER BY u.apellidos, u.nombre;
 
-
+--vehiculos disponibles para un viaje
 SELECT
     vh.id AS vehiculoId,
     vh.matricula,
@@ -159,7 +159,7 @@ WHERE vh.conductorId = @conductorId
           AND v.fechaHoraLlegada > @salida
       );
 
-
+-- motivo de cancelacion
 SELECT
     v.id AS viajeId,
     v.fechaHoraSalida,
@@ -182,6 +182,7 @@ WHERE r.pasajeroId = @pasajeroId
   AND v.estado = 'Cancelado'
 ORDER BY v.fechaHoraSalida DESC;
 
+--viajes en un rango de fechas
 SELECT
     v.id AS viajeId,
     v.fechaHoraSalida,
@@ -198,6 +199,7 @@ WHERE @fechaInicio <= @fechaFin
   AND v.estado NOT IN ('Finalizado', 'Cancelado')
 ORDER BY v.fechaHoraSalida ASC;
 
+--viajes desde un origen
 SELECT
     v.id AS viajeId,
     v.fechaHoraSalida,
